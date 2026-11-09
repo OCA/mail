@@ -21,13 +21,13 @@ Restrict follower selection
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fmail-lightgray.png?logo=github
-    :target: https://github.com/OCA/mail/tree/19.0/mail_restrict_follower_selection
+    :target: https://github.com/OCA/mail/tree/20.0/mail_restrict_follower_selection
     :alt: OCA/mail
 .. |badge4| image:: https://img.shields.io/badge/weblate-Translate%20me-F47D42.png
-    :target: https://translation.odoo-community.org/projects/mail-19-0/mail-19-0-mail_restrict_follower_selection
+    :target: https://translation.odoo-community.org/projects/mail-20-0/mail-20-0-mail_restrict_follower_selection
     :alt: Translate me on Weblate
 .. |badge5| image:: https://img.shields.io/badge/runboat-Try%20me-875A7B.png
-    :target: https://runboat.odoo-community.org/builds?repo=OCA/mail&target_branch=19.0
+    :target: https://runboat.odoo-community.org/builds?repo=OCA/mail&target_branch=20.0
     :alt: Try me on Runboat
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
@@ -51,10 +51,10 @@ clicking the "Follow" button.
 
 Exceptions:
 
--  Existing followers are never changed, and their subscription
-   (subtypes) can still be edited.
--  Pass ``no_restrict_follower`` in the context to bypass the
-   restriction in custom code.
+- Existing followers are never changed, and their subscription
+  (subtypes) can still be edited.
+- Pass ``no_restrict_follower`` in the context to bypass the restriction
+  in custom code.
 
 **Table of contents**
 
@@ -73,13 +73,13 @@ mail_restrict_follower_selection.domain.$your_model.
 
 Some examples:
 
--  ``[("category_id.name", "=", "Employees")]`` : Only allow contacts
-   with 'Employees' tag
--  ``[("is_company", "=", False)]`` : Restrict company contacts to be
-   added as follower (to avoid emails to info@ email address)
--  ``[("user_ids","!=",False)]`` : Restrict to contacts with user
-   (internal and portal)
--  ``[("employee_ids","!=",False)]`` : Restrict to employees
+- ``[("category_id.name", "=", "Employees")]`` : Only allow contacts
+  with 'Employees' tag
+- ``[("is_company", "=", False)]`` : Restrict company contacts to be
+  added as follower (to avoid emails to info@ email address)
+- ``[("user_ids","!=",False)]`` : Restrict to contacts with user
+  (internal and portal)
+- ``[("employee_ids","!=",False)]`` : Restrict to employees
 
 Note: This module won't change existing followers!
 
@@ -89,7 +89,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/OCA/mail/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/mail/issues/new?body=module:%20mail_restrict_follower_selection%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/OCA/mail/issues/new?body=module:%20mail_restrict_follower_selection%0Aversion:%2020.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -105,14 +105,14 @@ Authors
 Contributors
 ------------
 
--  Holger Brunn <hbrunn@therp.nl>
--  Nguyen Tan Phuc <phuc.nt@komit-consulting.com>
--  Enric Tobella <etobella@creublanca.es>
--  `Quartile <https://www.quartile.co>`__:
+- Holger Brunn <hbrunn@therp.nl>
+- Nguyen Tan Phuc <phuc.nt@komit-consulting.com>
+- Enric Tobella <etobella@creublanca.es>
+- `Quartile <https://www.quartile.co>`__:
 
-   -  Aung Ko Ko Lin
+  - Aung Ko Ko Lin
 
--  Christopher Rogos <crogos@gmail.com>
+- Christopher Rogos <crogos@gmail.com>
 
 Maintainers
 -----------
@@ -127,6 +127,6 @@ OCA, or the Odoo Community Association, is a nonprofit organization whose
 mission is to support the collaborative development of Odoo features and
 promote its widespread use.
 
-This module is part of the `OCA/mail <https://github.com/OCA/mail/tree/19.0/mail_restrict_follower_selection>`_ project on GitHub.
+This module is part of the `OCA/mail <https://github.com/OCA/mail/tree/20.0/mail_restrict_follower_selection>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.
