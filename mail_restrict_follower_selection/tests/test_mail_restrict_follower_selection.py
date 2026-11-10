@@ -15,29 +15,30 @@ from odoo.tools import mute_logger
 
 
 class TestMailRestrictFollowerSelection(TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.category_employees = self.env["res.partner.category"].create(
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.category_employees = cls.env["res.partner.category"].create(
             {"name": "Employees"}
         )
-        self.env["ir.config_parameter"].sudo().set_param(
+        cls.env["ir.config_parameter"].sudo().set_str(
             "mail_restrict_follower_selection.domain.res.partner",
             "[('category_id.name', '=', 'Employees')]",
         )
 
-        self.partner = self.env["res.partner"].create(
+        cls.partner = cls.env["res.partner"].create(
             {
                 "name": "Partner",
-                "category_id": self.category_employees,
+                "category_id": cls.category_employees,
                 "email": "test@test.com",
             }
         )
-        self.switzerland = self.env.ref("base.ch")
+        cls.switzerland = cls.env.ref("base.ch")
 
     def _use_ref_in_domain(self):
         """Change the general domain to test the safe_eval."""
         country_id = self.env.ref("base.ch").id
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "mail_restrict_follower_selection.domain",
             f"[('country_id', '!=', {country_id})]",
         )
@@ -131,7 +132,13 @@ class TestMailRestrictFollowerSelection(TransactionCase):
             login="restrict_follower_creator",
             groups="base.group_user,base.group_partner_manager",
         )
-        record = self.env["res.partner"].with_user(user).create({"name": "New"})
+        # res.partner skips the creator subscription by default
+        record = (
+            self.env["res.partner"]
+            .with_user(user)
+            .with_context(mail_create_nosubscribe=False)
+            .create({"name": "New"})
+        )
         self.assertNotIn(
             user.partner_id, record.message_follower_ids.mapped("partner_id")
         )
@@ -143,7 +150,13 @@ class TestMailRestrictFollowerSelection(TransactionCase):
             groups="base.group_user,base.group_partner_manager",
         )
         user.partner_id.category_id = self.category_employees
-        record = self.env["res.partner"].with_user(user).create({"name": "New"})
+        # res.partner skips the creator subscription by default
+        record = (
+            self.env["res.partner"]
+            .with_user(user)
+            .with_context(mail_create_nosubscribe=False)
+            .create({"name": "New"})
+        )
         self.assertIn(user.partner_id, record.message_follower_ids.mapped("partner_id"))
 
     def test_message_subscribe_no_restrict_context(self):
@@ -241,7 +254,7 @@ class TestMailRestrictFollowerSelectionHttp(HttpCase):
         self.category_employees = self.env["res.partner.category"].create(
             {"name": "Employees"}
         )
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "mail_restrict_follower_selection.domain.res.partner",
             "[('category_id.name', '=', 'Employees')]",
         )
