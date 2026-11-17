@@ -9,7 +9,7 @@
             <xpath expr="//field[@name='partner_ids'][last()]" position="attributes">
                 <attribute
                     name="required"
-                >(composition_comment_option == 'forward' and forward_type == 'current_thread') or (composition_comment_option != 'reply_all' and not context.get('clicked_on_full_composer', False) and composition_mode == 'comment' and not notified_bcc_contains_share)</attribute>
+                >(composition_comment_option == 'forward' and forward_type == 'current_thread') or (composition_comment_option != 'reply_all' and not context.get('is_full_composer', False) and composition_mode == 'comment' and not notified_bcc_contains_share)</attribute>
             </xpath>
             <xpath expr="//field[@name='email_from']" position="before">
                 <field
