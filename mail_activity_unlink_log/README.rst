@@ -63,6 +63,9 @@ Contributors
 ------------
 
 - Enric Tobella
+- `Komit <https://komit-consulting.com>`__:
+
+  - Quan.nhm <quan.nhm@komit-consulting.com>
 
 Maintainers
 -----------
