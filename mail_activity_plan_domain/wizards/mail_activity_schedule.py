@@ -17,25 +17,18 @@ class MailActivitySchedule(models.TransientModel):
         # active. This override keeps the current value when it is still among
         # the available plans, avoiding unwanted resets triggered by the ORM
         # recompute cascade (e.g. when res_ids changes or during create()).
-        self = self.filtered(
+        _self = self.filtered(
             lambda s: not s.plan_id or s.plan_id not in s.plan_available_ids
         )
-        return super()._compute_plan_id()
+        return super(MailActivitySchedule, _self)._compute_plan_id()
+
+    # TODO: Uncomment if https://github.com/odoo/odoo/pull/307020 merge
+    # def _compute_plan_schedule_line_ids(self):
+    #     _self = self.with_context(from_plan_schedule_line_ids=True)
+    #     return super(MailActivitySchedule, _self)._compute_plan_schedule_line_ids()
 
     def _get_eval_context(self):
         return {"uid": self.env.uid, "user": self.env.user}
-
-    def _get_summary_lines(self, templates):
-        # We filter the templates that will be displayed in the summary
-        new_templates = self.env[templates._name]
-        eval_context = self._get_eval_context()
-        for record in self._get_applied_on_records():
-            new_templates += templates.filtered(
-                lambda tpl, record=record: self._is_template_domain_matching(
-                    tpl, record, eval_context
-                )
-            )
-        return super()._get_summary_lines(new_templates)
 
     def _get_plan_available_base_domain(self):
         # Extend the base domain to also filter plans whose domain matches
@@ -92,7 +85,7 @@ class MailActivitySchedule(models.TransientModel):
         # When called from the serialized loop (context has a single record
         # ID), return only that record instead of re-browsing all res_ids.
         record_id = self.env.context.get("mail_activity_plan_domain_record_id")
-        if record_id:
+        if record_id and self.res_model:
             return self.env[self.res_model].browse(record_id)
         return super()._get_applied_on_records()
 
@@ -101,6 +94,20 @@ class MailActivitySchedule(models.TransientModel):
         # Note: intentionally NOT used by _check_plan_templates_error so that
         # the error preview still shows all potential issues regardless of
         # template domains.
+        if self.env.context.get("from_plan_schedule_line_ids"):
+            # We'll use this specific context key to determine whether we're coming
+            # from the _compute_plan_schedule_line_ids() method, where we need to
+            # retrieve all possible templates from all _get_applied_on_records() calls.
+            templates = self.env["mail.activity.plan.template"]
+            for record in self._get_applied_on_records():
+                _self = self.with_context(
+                    from_plan_schedule_line_ids=False,
+                    mail_activity_plan_domain_record_id=record.id,
+                )
+                templates_record = _self._plan_filter_activity_templates_to_schedule()
+                templates += templates_record
+            templates = templates.browse(list(dict.fromkeys(templates.ids)))
+            return templates
         templates = super()._plan_filter_activity_templates_to_schedule()
         record_id = self.env.context.get("mail_activity_plan_domain_record_id")
         if not record_id:

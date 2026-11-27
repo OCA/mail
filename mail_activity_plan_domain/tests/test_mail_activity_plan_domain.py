@@ -6,6 +6,8 @@ from odoo.addons.mail.tests.test_mail_activity import ActivityScheduleCase
 
 @tagged("mail_activity", "mail_activity_plan_domain")
 class TestMailActivityPlanDomain(ActivityScheduleCase):
+    _test_user_groups = None
+
     """Tests for mail_activity_plan_domain module.
 
     Covers:
@@ -20,11 +22,9 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
         super().setUpClass()
         # Create two partners: one company, one individual
         cls.partner_company = cls.env["res.partner"].create(
-            {"name": "ACME Corp", "is_company": True}
+            {"name": "ACME Corp", "vat": "TEST"}
         )
-        cls.partner_individual = cls.env["res.partner"].create(
-            {"name": "John Doe", "is_company": False}
-        )
+        cls.partner_individual = cls.env["res.partner"].create({"name": "John Doe"})
         # Plan without domain (applies to all partners)
         cls.plan_all = cls.env["mail.activity.plan"].create(
             {
@@ -107,6 +107,10 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
             form.plan_id = plan
         return form.save()
 
+    def test_partner_is_company(self):
+        self.assertTrue(self.partner_company.is_company)
+        self.assertFalse(self.partner_individual.is_company)
+
     def test_plan_domain_field_exists(self):
         """Plan and template have the domain field with the expected default."""
         self.assertEqual(self.plan_all.domain, "[]")
@@ -157,9 +161,10 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
     def test_template_domain_schedules_all_activities_for_company(self):
         """Both templates are scheduled when the record matches the company domain."""
         wizard = self._make_wizard(self.partner_company, plan=self.plan_mixed)
+        wizard.plan_id = self.plan_mixed
+        # self.assertEqual(len(wizard.plan_schedule_line_ids), 2)
         with self._mock_activities():
             wizard.action_schedule_plan()
-
         activities = self._new_activities.filtered(
             lambda a: (
                 a.res_model == "res.partner" and a.res_id == self.partner_company.id
@@ -173,9 +178,10 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
     def test_template_domain_skips_non_matching_activity_for_individual(self):
         """Company-only template is NOT scheduled for an individual partner."""
         wizard = self._make_wizard(self.partner_individual, plan=self.plan_mixed)
+        wizard.plan_id = self.plan_mixed
+        # self.assertEqual(len(wizard.plan_schedule_line_ids), 1)
         with self._mock_activities():
             wizard.action_schedule_plan()
-
         activities = self._new_activities.filtered(
             lambda a: (
                 a.res_model == "res.partner" and a.res_id == self.partner_individual.id
@@ -190,9 +196,10 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
         """In multi-record mode, template domain is evaluated per record."""
         both = self.partner_company + self.partner_individual
         wizard = self._make_wizard(both, plan=self.plan_mixed)
+        wizard.plan_id = self.plan_mixed
+        # self.assertEqual(len(wizard.plan_schedule_line_ids), 2)
         with self._mock_activities():
             wizard.action_schedule_plan()
-
         company_activities = self._new_activities.filtered(
             lambda a: (
                 a.res_model == "res.partner" and a.res_id == self.partner_company.id
@@ -241,7 +248,7 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
         form.plan_id = plan_error
         form.plan_on_demand_user_id = self.env["res.users"]
         self.assertTrue(form.has_error)
-        self.assertIn("No responsible specified", form.error)
+        self.assertIn("No responsible or role specified", form.error)
 
     def test_plan_domain_skips_non_matching_records_on_execution(self):
         """Single-record execution path works correctly for matching record."""
@@ -250,7 +257,6 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
             wizard.with_context(
                 mail_activity_plan_domain_record_id=self.partner_individual.id
             ).action_schedule_plan()
-
         activities = self._new_activities.filtered(
             lambda a: (
                 a.res_model == "res.partner" and a.res_id == self.partner_individual.id

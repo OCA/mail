@@ -11,7 +11,7 @@
                     name="domain"
                     widget="domain"
                     options="{'model': 'res_model'}"
-                    nvisible="not res_model"
+                    invisible="not res_model"
                 />
             </field>
         </field>
