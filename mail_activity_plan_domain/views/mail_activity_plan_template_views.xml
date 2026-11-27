@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <!-- Add domain column (optional) to the inline template tree -->
     <record id="mail_activity_plan_view_form_template_domain" model="ir.ui.view">

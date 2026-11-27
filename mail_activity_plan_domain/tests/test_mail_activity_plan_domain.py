@@ -161,8 +161,9 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
             wizard.action_schedule_plan()
 
         activities = self._new_activities.filtered(
-            lambda a: a.res_model == "res.partner"
-            and a.res_id == self.partner_company.id
+            lambda a: (
+                a.res_model == "res.partner" and a.res_id == self.partner_company.id
+            )
         )
         summaries = activities.mapped("summary")
         self.assertIn("Common task", summaries)
@@ -176,8 +177,9 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
             wizard.action_schedule_plan()
 
         activities = self._new_activities.filtered(
-            lambda a: a.res_model == "res.partner"
-            and a.res_id == self.partner_individual.id
+            lambda a: (
+                a.res_model == "res.partner" and a.res_id == self.partner_individual.id
+            )
         )
         summaries = activities.mapped("summary")
         self.assertIn("Common task", summaries)
@@ -192,12 +194,14 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
             wizard.action_schedule_plan()
 
         company_activities = self._new_activities.filtered(
-            lambda a: a.res_model == "res.partner"
-            and a.res_id == self.partner_company.id
+            lambda a: (
+                a.res_model == "res.partner" and a.res_id == self.partner_company.id
+            )
         )
         individual_activities = self._new_activities.filtered(
-            lambda a: a.res_model == "res.partner"
-            and a.res_id == self.partner_individual.id
+            lambda a: (
+                a.res_model == "res.partner" and a.res_id == self.partner_individual.id
+            )
         )
         self.assertEqual(len(company_activities), 2)
         self.assertEqual(len(individual_activities), 1)
@@ -248,8 +252,9 @@ class TestMailActivityPlanDomain(ActivityScheduleCase):
             ).action_schedule_plan()
 
         activities = self._new_activities.filtered(
-            lambda a: a.res_model == "res.partner"
-            and a.res_id == self.partner_individual.id
+            lambda a: (
+                a.res_model == "res.partner" and a.res_id == self.partner_individual.id
+            )
         )
         self.assertEqual(len(activities), 1)
         self.assertEqual(activities[0].summary, "General task")
