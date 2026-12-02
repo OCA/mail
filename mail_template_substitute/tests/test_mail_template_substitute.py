@@ -1,14 +1,13 @@
 # Copyright 2019 ACSONE SA/NV
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-import logging
+from odoo.tests import Form, tagged
 
-from odoo.tests import Form, TransactionCase
-
-_logger = logging.getLogger(__name__)
+from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
 
-class TestMailTemplateSubstitute(TransactionCase):
+@tagged("post_install", "-at_install")
+class TestMailTemplateSubstitute(AccountTestInvoicingCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -118,30 +117,7 @@ class TestMailTemplateSubstitute(TransactionCase):
         self.assertEqual(mail_compose_form.template_id, self.smt1)
 
     def test_get_substitution_template_account_move_send(self):
-        account_id = self.account_receivable.id
-        move = self.env["account.move"].create(
-            {
-                "name": "Test Move",
-                "journal_id": self.env["account.journal"]
-                .search([("type", "=", "sale")], limit=1)
-                .id,
-                "date": "2024-01-01",
-                "move_type": "out_invoice",  # Asegúrate de que sea una factura
-                "partner_id": self.partner.id,
-                "invoice_line_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Test line",
-                            "quantity": 1,
-                            "price_unit": 100,
-                            "account_id": account_id,
-                        },
-                    )
-                ],
-            }
-        )
+        move = self._create_invoice("out_invoice")
         move.action_post()
         wizard = (
             self.env["account.move.send.wizard"]
@@ -168,35 +144,7 @@ class TestMailTemplateSubstitute(TransactionCase):
         )
 
         # Crear una factura utilizando la configuración de setUp
-        account_id = (
-            self.env["account.account"]
-            .search([("account_type", "=", "asset_receivable")], limit=1)
-            .id
-        )
-
-        move = self.env["account.move"].create(
-            {
-                "name": "Test Move",
-                "journal_id": self.env["account.journal"]
-                .search([("type", "=", "sale")], limit=1)
-                .id,
-                "date": "2024-01-01",
-                "move_type": "out_invoice",
-                "partner_id": self.partner.id,
-                "invoice_line_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Test line",
-                            "quantity": 1,
-                            "price_unit": 100,
-                            "account_id": account_id,
-                        },
-                    )
-                ],
-            }
-        )
+        move = self._create_invoice("out_invoice")
         move.action_post()
 
         # Crear el wizard y obtener el template por defecto
