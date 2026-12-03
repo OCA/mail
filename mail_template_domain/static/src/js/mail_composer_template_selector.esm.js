@@ -1,27 +1,53 @@
+import {_t} from "@web/core/l10n/translation";
 import {MailComposerTemplateSelector} from "@mail/core/web/mail_composer_template_selector";
 import {patch} from "@web/core/utils/patch";
+import {Domain} from "@web/core/domain";
+import {user} from "@web/core/user";
+import {SelectCreateDialog} from "@web/views/view_dialogs/select_create_dialog";
 
 patch(MailComposerTemplateSelector.prototype, {
-    setup() {
-        super.setup(...arguments);
-        // It is important to increase this limit to prevent a situation where,
-        // for example, 7 templates are retrieved but only the first 3 are displayed;
-        // since the “Search more” option is not shown, it would not be possible to
-        // access all of them.
-        // TODO: Delete at 20.0 (https://github.com/odoo/odoo/blob/adab3e6898bb3a65da3217630b89f2d217142ad4/addons/mail/static/src/core/web/mail_composer_template_selector.js#L20)
-        this.limit = 80;
+    _getTemplateDomain() {
+        const {render_model, domain_template_id} = this.props.record.data;
+        return Domain.and([
+            [["model", "=", render_model]],
+            domain_template_id || [],
+        ]).toList();
     },
     async fetchTemplates() {
-        await super.fetchTemplates();
-        const templates = this.state.templates || [];
-        const domain = this.props.record.data.domain_template_id;
-        if (!domain || !domain.length) {
-            return;
+        // Override the core method to also apply the domain defined in the domain_template_id field provided by this module.
+        const domain = this._getTemplateDomain();
+        const fields = ["display_name"];
+        const templates = await this.orm.searchRead(
+            "mail.template",
+            [...domain, ["user_id", "=", user.userId]],
+            fields,
+            {limit: this.limit}
+        );
+        if (templates.length < this.limit) {
+            templates.push(
+                ...(await this.orm.searchRead(
+                    "mail.template",
+                    [...domain, ["user_id", "=", false]],
+                    fields,
+                    {limit: this.limit - templates.length}
+                ))
+            );
         }
-        const templates2 = await this.orm.searchRead("mail.template", domain, [
-            "display_name",
-        ]);
-        const validIds = new Set(templates2.map((t) => t.id));
-        this.state.templates = templates.filter((t) => validIds.has(t.id));
+        this.state.templates = templates;
+    },
+    onSelectTemplateSearchMoreBtnClick() {
+        // Override the core method to also apply the domain defined in the domain_template_id field provided by this module.
+        this.env.services.dialog.add(SelectCreateDialog, {
+            resModel: "mail.template",
+            title: _t("Select a Template"),
+            multiSelect: false,
+            noCreate: true,
+            domain: [...this._getTemplateDomain()],
+            onSelected: async (templateIds) => {
+                await this.props.record.update({
+                    template_id: {id: templateIds[0]},
+                });
+            },
+        });
     },
 });

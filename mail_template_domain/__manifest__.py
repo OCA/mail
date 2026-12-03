@@ -1,7 +1,7 @@
 {
     "name": "Mail Template Domain",
     "summary": "Filter mail templates by domain on the active record",
-    "version": "18.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Technical",
     "website": "https://github.com/OCA/mail",
     "author": "Tecnativa, Odoo Community Association (OCA)",
