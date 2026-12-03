@@ -9,6 +9,7 @@ patch(RecipientsInput.prototype, {
     getUncheckedSuggestedRecipients() {
         return this.props.thread.uncheckedSuggestedRecipients.filter(
             (suggestion) =>
+                suggestion.recipient_type === this.props.recipientType &&
                 !this.getAllMailThreadRecipients().some((recipient) =>
                     suggestion.partner_id
                         ? recipient.partner_id === suggestion.partner_id
