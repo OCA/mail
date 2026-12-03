@@ -7,7 +7,7 @@ from odoo.tools.safe_eval import safe_eval
 class MailComposeMessage(models.TransientModel):
     _inherit = "mail.compose.message"
 
-    domain_template_id = fields.Binary(compute="_compute_domain_template_id")
+    domain_template_id = fields.Json(compute="_compute_domain_template_id")
     # add domain to the existing field
     template_id = fields.Many2one(domain="domain_template_id")
 

@@ -4,14 +4,16 @@ from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestMailTemplateDomain(BaseCommon):
+    _test_user_groups = None
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.partner_company = cls.env["res.partner"].create(
-            {"name": "Test company partner", "is_company": True}
+            {"name": "Test company partner", "vat": "ES1234567"}
         )
         cls.partner_individual = cls.env["res.partner"].create(
-            {"name": "Test individual partner", "is_company": False}
+            {"name": "Test individual partner"}
         )
         model_id = cls.env["ir.model"]._get("res.partner").id
         cls.template_no_domain = cls.env["mail.template"].create(
@@ -62,7 +64,7 @@ class TestMailTemplateDomain(BaseCommon):
     def test_template_domain_all_records_match(self):
         """Template appears only when ALL selected records match the domain."""
         partner_company2 = self.env["res.partner"].create(
-            {"name": "Test company 2", "is_company": True}
+            {"name": "Test company 2", "vat": "1234568B"}
         )
         templates = self._search_templates(self.partner_company | partner_company2)
         self.assertIn(self.template_company, templates)
