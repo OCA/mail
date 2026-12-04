@@ -27,10 +27,16 @@ msgid "Configure the restriction on followers"
 msgstr "Nastavitev omejitev za sledilce"
 
 #. module: mail_restrict_follower_selection
+#: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_followers__display_name
 #: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_followers_edit__display_name
 #: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_thread__display_name
 msgid "Display Name"
 msgstr "Prikazani naziv"
+
+#. module: mail_restrict_follower_selection
+#: model:ir.model,name:mail_restrict_follower_selection.model_mail_followers
+msgid "Document Followers"
+msgstr ""
 
 #. module: mail_restrict_follower_selection
 #: model:ir.model,name:mail_restrict_follower_selection.model_mail_thread
@@ -84,10 +90,19 @@ msgid "Followers edit wizard"
 msgstr "Čarovnik za urejanje sledilcev"
 
 #. module: mail_restrict_follower_selection
+#: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_followers__id
 #: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_followers_edit__id
 #: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_thread__id
 msgid "ID"
 msgstr "ID"
+
+#. module: mail_restrict_follower_selection
+#. odoo-python
+#: code:addons/mail_restrict_follower_selection/controllers/thread.py:0
+msgid ""
+"You are not allowed to follow this record: the configured follower "
+"restriction excludes you."
+msgstr ""
 
 #~ msgid "Invite wizard"
 #~ msgstr "Čarovnik za vabila"
