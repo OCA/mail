@@ -1,8 +1,6 @@
 # Copyright 2022 CreuBlanca
 # Copyright 2024 Tecnativa - Carlos López
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-from datetime import datetime
-
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -57,7 +55,9 @@ class WhatsappComposer(models.TransientModel):
                     limit=1,
                 )
                 if last_message:
-                    delta = (datetime.now() - last_message.date).total_seconds() / 3600
+                    delta = (
+                        fields.Datetime.now() - last_message.date
+                    ).total_seconds() / 3600
                     if delta < 24.0:
                         is_required_template = False
             wizard.is_required_template = is_required_template

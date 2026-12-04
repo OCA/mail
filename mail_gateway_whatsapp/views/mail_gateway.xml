@@ -13,7 +13,7 @@
                     name="button_import_whatsapp_template"
                     string="Download Templates"
                     invisible="gateway_type != 'whatsapp'"
-                    icon="fa-download"
+                    icon="download"
                 />
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
@@ -22,7 +22,7 @@
                     name="%(mail_gateway_whatsapp.action_mail_whatsapp_template_gateway)d"
                     invisible="gateway_type != 'whatsapp'"
                     class="oe_stat_button"
-                    icon="fa-whatsapp"
+                    icon="oi_whatsapp"
                 >
                     <field
                         name="whatsapp_template_count"
