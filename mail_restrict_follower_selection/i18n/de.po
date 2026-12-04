@@ -22,10 +22,16 @@ msgid "Configure the restriction on followers"
 msgstr "Beschränkung der Abonnenten konfigurieren"
 
 #. module: mail_restrict_follower_selection
+#: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_followers__display_name
 #: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_followers_edit__display_name
 #: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_thread__display_name
 msgid "Display Name"
 msgstr ""
+
+#. module: mail_restrict_follower_selection
+#: model:ir.model,name:mail_restrict_follower_selection.model_mail_followers
+msgid "Document Followers"
+msgstr "Abonnenten des Dokuments"
 
 #. module: mail_restrict_follower_selection
 #: model:ir.model,name:mail_restrict_follower_selection.model_mail_thread
@@ -79,13 +85,19 @@ msgid "Followers edit wizard"
 msgstr ""
 
 #. module: mail_restrict_follower_selection
+#: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_followers__id
 #: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_followers_edit__id
 #: model:ir.model.fields,field_description:mail_restrict_follower_selection.field_mail_thread__id
 msgid "ID"
 msgstr ""
 
-#~ msgid "Document Followers"
-#~ msgstr "Abonnenten des Dokuments"
+#. module: mail_restrict_follower_selection
+#. odoo-python
+#: code:addons/mail_restrict_follower_selection/controllers/thread.py:0
+msgid ""
+"You are not allowed to follow this record: the configured follower "
+"restriction excludes you."
+msgstr ""
 
 #~ msgid "Invite wizard"
 #~ msgstr "Assistent zum Einladen von Abonnenten"
