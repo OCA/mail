@@ -26,9 +26,12 @@ class MailComposeGatewayMessage(models.TransientModel):
             )
 
     def _action_send_mail(self, auto_commit=False):
+        composer = self
         if self.whatsapp_template_id:
-            self = self.with_context(
+            composer = self.with_context(
                 whatsapp_template_id=self.whatsapp_template_id.id,
                 res_id=int(self.res_ids.strip("[]")),
             )
-        return super()._action_send_mail(auto_commit=auto_commit)
+        return super(MailComposeGatewayMessage, composer)._action_send_mail(
+            auto_commit=auto_commit
+        )

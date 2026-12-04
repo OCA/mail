@@ -24,7 +24,7 @@
                         name="action_send_whatsapp"
                         string="Send"
                         class="btn-primary"
-                        icon="fa-whatsapp"
+                        icon="oi_whatsapp"
                         type="object"
                     />
                     <button

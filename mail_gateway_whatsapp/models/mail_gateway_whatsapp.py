@@ -6,7 +6,7 @@ import logging
 import mimetypes
 import re
 import traceback
-from datetime import datetime
+from datetime import UTC, datetime
 from io import StringIO
 
 import requests
@@ -143,6 +143,12 @@ class MailGatewayWhatsappService(models.AbstractModel):
                 )
         return Markup("".join(parts))
 
+    def _get_message_date(self, message):
+        """WhatsApp sends a UTC unix timestamp, Odoo stores naive UTC datetimes."""
+        return datetime.fromtimestamp(int(message["timestamp"]), UTC).replace(
+            tzinfo=None
+        )
+
     def _process_update(self, chat, message, value):
         chat.ensure_one()
         body = ""
@@ -214,7 +220,7 @@ class MailGatewayWhatsappService(models.AbstractModel):
                 body=body,
                 author_id=author and author._name == "res.partner" and author.id,
                 gateway_type="whatsapp",
-                date=datetime.fromtimestamp(int(message["timestamp"])),
+                date=self._get_message_date(message),
                 # message_id=update.message.message_id,
                 subtype_xmlid="mail.mt_comment",
                 message_type="comment",
@@ -245,7 +251,7 @@ class MailGatewayWhatsappService(models.AbstractModel):
                             and author._name == "res.partner"
                             and author.id,
                             gateway_type="whatsapp",
-                            date=datetime.fromtimestamp(int(message["timestamp"])),
+                            date=self._get_message_date(message),
                             # message_id=update.message.message_id,
                             subtype_xmlid="mail.mt_comment",
                             message_type="comment",
@@ -255,10 +261,10 @@ class MailGatewayWhatsappService(models.AbstractModel):
                     self._post_process_reply(related_message)
                     new_message.gateway_message_id = new_related_message
                     gateway_thread_data = new_message.sudo().gateway_thread_data
-                    Store(bus_channel=new_message._bus_channel()).add(
+                    Store(bus_channel=new_message).add(
                         new_message,
                         {"gateway_thread_data": gateway_thread_data},
-                    ).bus_send()
+                    )
 
     def _send(
         self,
@@ -279,7 +285,7 @@ class MailGatewayWhatsappService(models.AbstractModel):
                     fields={
                         "file": (
                             attachment.name,
-                            attachment.raw,
+                            bytes(attachment.raw),
                             attachment.mimetype,
                         ),
                         "messaging_product": "whatsapp",

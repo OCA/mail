@@ -3,6 +3,8 @@
 
 from odoo import fields, models
 
+from odoo.addons.mail.tools.discuss import Store
+
 # WhatsApp delivery statuses, from the least to the most advanced one.
 WHATSAPP_STATUSES = ["sent", "delivered", "read"]
 
@@ -16,8 +18,12 @@ class MailNotification(models.Model):
         help="Last delivery status reported by WhatsApp for this message.",
     )
 
-    def _to_store_defaults(self, target):
-        return super()._to_store_defaults(target) + ["whatsapp_status"]
+    def _store_notification_fields(self, res: Store.FieldList):  # pylint: disable=missing-return
+        super()._store_notification_fields(res)
+        res.attr(
+            "whatsapp_status",
+            predicate=lambda n: n.notification_type == "gateway",
+        )
 
     def _set_whatsapp_status(self, status):
         """Store the status only when it is more advanced than the current one,

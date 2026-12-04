@@ -25,7 +25,7 @@ class TestMailWhatsAppTemplate(MailGatewayTestCase):
                 "token": "token",
                 "whatsapp_security_key": "key",
                 "webhook_secret": "MY-SECRET",
-                "member_ids": [(4, cls.env.user.id)],
+                "member_ids": [Command.link(cls.env.user.id)],
             }
         )
         cls.new_template_response_data = {

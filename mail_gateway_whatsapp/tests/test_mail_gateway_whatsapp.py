@@ -41,7 +41,7 @@ class TestMailGatewayWhatsApp(MailGatewayTestCase, HttpCase):
                 "whatsapp_security_key": "key",
                 "webhook_secret": "MY-SECRET",
                 "webhook_user_id": cls.user.id,
-                "member_ids": [(4, cls.user.id)],
+                "member_ids": [Command.link(cls.user.id)],
             }
         )
         cls.ws_template = cls.env["mail.whatsapp.template"].create(
@@ -167,6 +167,11 @@ class TestMailGatewayWhatsApp(MailGatewayTestCase, HttpCase):
                 }
             ],
         }
+
+    def setUp(self):
+        super().setUp()
+        # Public session bound to the test database for the webhook requests
+        self.authenticate(None, None)
 
     def test_webhook_management(self):
         self.gateway.webhook_key = self.webhook

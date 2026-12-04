@@ -29,7 +29,7 @@ class TestMailWhatsAppCoverage(MailGatewayTestCase):
                 "whatsapp_account_id": "123456",
                 "whatsapp_from_phone": "111",
                 "webhook_secret": "MY-SECRET",
-                "member_ids": [(4, cls.env.user.id)],
+                "member_ids": [Command.link(cls.env.user.id)],
             }
         )
         cls.partner = cls.env["res.partner"].create(
@@ -315,17 +315,18 @@ class TestMailWhatsAppCoverage(MailGatewayTestCase):
             response.url = args[0] if args else ""
             return response
 
-        with patch.object(requests, "post", _bad_response):
-            with self.assertRaises(UserError):
-                tmpl.button_export_template()
+        with (
+            patch.object(requests, "post", _bad_response),
+            self.assertRaises(UserError),
+        ):
+            tmpl.button_export_template()
 
         # a non-HTTP error is also wrapped into a UserError
         def _raise(*args, **kwargs):
             raise ValueError("boom")
 
-        with patch.object(requests, "post", _raise):
-            with self.assertRaises(UserError):
-                tmpl.button_export_template()
+        with patch.object(requests, "post", _raise), self.assertRaises(UserError):
+            tmpl.button_export_template()
 
     def test_sync_template_error(self):
         tmpl = self._create_template(template_uid="123")
@@ -333,9 +334,8 @@ class TestMailWhatsAppCoverage(MailGatewayTestCase):
         def _raise(*args, **kwargs):
             raise ValueError("boom")
 
-        with patch.object(requests, "get", _raise):
-            with self.assertRaises(UserError):
-                tmpl.button_sync_template()
+        with patch.object(requests, "get", _raise), self.assertRaises(UserError):
+            tmpl.button_sync_template()
 
     def test_import_template_request_error(self):
         self.gateway.whatsapp_account_id = "123456"
@@ -343,9 +343,8 @@ class TestMailWhatsAppCoverage(MailGatewayTestCase):
         def _raise(*args, **kwargs):
             raise ValueError("network down")
 
-        with patch.object(requests, "get", _raise):
-            with self.assertRaises(UserError):
-                self.gateway.button_import_whatsapp_template()
+        with patch.object(requests, "get", _raise), self.assertRaises(UserError):
+            self.gateway.button_import_whatsapp_template()
 
     def test_button_dynamic_placeholder_name(self):
         tmpl = self._create_template()
@@ -1167,7 +1166,7 @@ class TestMailWhatsAppCoverage(MailGatewayTestCase):
         )
         attachment = channel.message_ids.attachment_ids
         self.assertEqual(attachment.name, "document.pdf")
-        self.assertEqual(attachment.raw, b"PDFBYTES")
+        self.assertEqual(bytes(attachment.raw), b"PDFBYTES")
 
     def test_template_values_without_record(self):
         tmpl = self._create_template(

@@ -4,7 +4,7 @@
 from odoo import models
 from odoo.tools.misc import file_path
 
-from odoo.addons.base.models.avatar_mixin import get_hsl_from_seed
+from odoo.addons.base.models.avatar_mixin import get_random_ui_color_from_seed
 
 
 class DiscussChannel(models.Model):
@@ -17,7 +17,7 @@ class DiscussChannel(models.Model):
             with open(path) as f:
                 avatar = f.read()
 
-            bgcolor = get_hsl_from_seed(self.uuid)
+            bgcolor = get_random_ui_color_from_seed(self.uuid)
             avatar = avatar.replace("fill:#875a7b", f"fill:{bgcolor}")
             return avatar
         return super()._generate_avatar_gateway()
