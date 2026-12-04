@@ -28,6 +28,8 @@ _packagepath = "odoo.addons.mail_tracking_mailgun"
 
 @freeze_time("2016-08-12 17:00:00", tick=True)
 class TestMailgun(BaseCommon):
+    _test_user_groups = None
+
     def mail_send(self):
         mail = self.env["mail.mail"].create(
             {
@@ -147,7 +149,7 @@ class TestMailgun(BaseCommon):
         return event
 
     def test_no_api_key(self):
-        self.env["ir.config_parameter"].set_param("mailgun.apikey", "")
+        self.env["ir.config_parameter"].set_str("mailgun.apikey", "")
         with self.assertRaises(ValidationError):
             self.env["mail.tracking.email"]._mailgun_values()
 
@@ -161,7 +163,7 @@ class TestMailgun(BaseCommon):
             self.env["mail.tracking.email"]._mailgun_values()
         # Now we set an specific domain for Mailgun:
         # i.e: we configure new EU zone without loosing old domain statistics
-        self.env["ir.config_parameter"].set_param("mailgun.domain", "eu.example.com")
+        self.env["ir.config_parameter"].set_str("mailgun.domain", "eu.example.com")
         self.test_event_delivered()
 
     @mute_logger("odoo.addons.mail_tracking_mailgun.models.mail_tracking_email")
@@ -437,7 +439,7 @@ class TestMailgun(BaseCommon):
         mock_request.get.return_value.status_code = 404
         with self.assertRaises(UserError):
             self.partner.check_email_validity()
-        self.env["ir.config_parameter"].set_param("mailgun.validation_key", "")
+        self.env["ir.config_parameter"].set_str("mailgun.validation_key", "")
         with self.assertRaises(UserError):
             self.partner.check_email_validity()
 
@@ -449,6 +451,7 @@ class TestMailgun(BaseCommon):
         self.assertFalse(self.partner.email_bounced)
         mock_request.get.return_value.status_code = 200
         self.partner.force_set_bounced()
+        self.assertIn("/v3/example.com/bounces", mock_request.post.call_args.args[0])
         self.partner.check_email_bounced()
         self.assertTrue(self.partner.email_bounced)
         mock_request.delete.return_value.status_code = 200
