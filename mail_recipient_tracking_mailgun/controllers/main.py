@@ -8,12 +8,13 @@ from datetime import datetime, timedelta, timezone
 
 from werkzeug.exceptions import NotAcceptable
 
+from odoo import SUPERUSER_ID
 from odoo.exceptions import ValidationError
 from odoo.http import request, route
 
 from odoo.addons.web.controllers.utils import ensure_db
 
-from ...mail_tracking.controllers import main
+from ...mail_recipient_tracking.controllers import main
 
 _logger = logging.getLogger(__name__)
 
@@ -70,8 +71,11 @@ class MailTrackingController(main.MailTrackingController):
             )
         except ValidationError as error:
             raise NotAcceptable from error
-        # Process event
-        request.env["mail.tracking.email"].sudo()._mailgun_event_process(
+        # Process event. The route is auth="none", so the request has no user:
+        # sudo() alone leaves env.user empty, and updating the tracking status
+        # reads it (mail.message._notify_message_notification_update).
+        tracking_model = request.env(user=SUPERUSER_ID)["mail.tracking.email"]
+        tracking_model._mailgun_event_process(
             request.dispatcher.jsonrequest["event-data"],
             self._request_metadata(),
         )

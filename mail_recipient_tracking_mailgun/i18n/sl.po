@@ -1,6 +1,6 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# * mail_tracking_mailgun
+# * mail_recipient_tracking_mailgun
 #
 # Translators:
 # OCA Transbot <transbot@odoo-community.org>, 2017
@@ -20,9 +20,9 @@ msgstr ""
 "n%100==4 ? 2 : 3;\n"
 "X-Generator: Weblate 5.15.2\n"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/res_partner.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/res_partner.py:0
 #, python-format
 msgid ""
 "%s couldn't be verified. Either the request couln't be completed or the "
@@ -31,9 +31,9 @@ msgstr ""
 "%s ni bilo mogoče preveriti. Zahteve ni bilo mogoče dokončati ali pa "
 "ponudnik poštnega predala ne podpira preverjanja e-pošte"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/res_partner.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/res_partner.py:0
 #, python-format
 msgid ""
 "%s failed the mailbox verification. Please check it in order to avoid "
@@ -42,9 +42,9 @@ msgstr ""
 "%s ni prestal preverjanja poštnega predala. Preverite ga, da preprečite "
 "težave pri pošiljanju"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/res_partner.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/res_partner.py:0
 #, python-format
 msgid ""
 "%s is not a valid email address. Please check it in order to avoid sending "
@@ -53,48 +53,48 @@ msgstr ""
 "%s ni veljaven e-poštni naslov. Preverite ga, da preprečite težave pri "
 "pošiljanju"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/mail_tracking_email.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/mail_tracking_email.py:0
 #, python-format
 msgid "A Mailgun domain value is needed!"
 msgstr "Potrebna je vrednost domene Mailgun!"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.view_partner_form_mailgun
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.view_partner_form_mailgun
 msgid "Check Mailgun"
 msgstr "Preveri Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.view_partner_form_mailgun
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.view_partner_form_mailgun
 msgid "Check email validity"
 msgstr "Preveri veljavnost e-pošte"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model,name:mail_tracking_mailgun.model_res_config_settings
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model,name:mail_recipient_tracking_mailgun.model_res_config_settings
 msgid "Config Settings"
 msgstr "Nastavitve"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "Connecting Odoo with"
 msgstr "Povezava Odoo z"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model,name:mail_tracking_mailgun.model_res_partner
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model,name:mail_recipient_tracking_mailgun.model_res_partner
 msgid "Contact"
 msgstr "Stik"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/mail_tracking_email.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/mail_tracking_email.py:0
 #, python-format
 msgid "Couldn't retrieve Mailgun information"
 msgstr "Podatkov Mailgun ni bilo mogoče pridobiti"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/res_partner.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/res_partner.py:0
 #, python-format
 msgid ""
 "Email has been bounced: %(email)s\n"
@@ -105,32 +105,32 @@ msgstr ""
 "Razlog: %(reason)s\n"
 "Dogodek: %(event_str)s"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,field_description:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_enabled
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,field_description:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_enabled
 msgid "Enable mail tracking with Mailgun"
 msgstr "Omogoči sledenje e-pošti z Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,help:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_enabled
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,help:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_enabled
 msgid "Enable to enhance mail tracking with Mailgun"
 msgstr "Omogočite za izboljšano sledenje e-pošti z Mailgun"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/res_partner.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/res_partner.py:0
 #, python-format
 msgid "Error %s trying to check mailof connection"
 msgstr "Napaka %s pri poskusu preverjanja povezave z e-pošto"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/mail_tracking_email.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/mail_tracking_email.py:0
 #, python-format
 msgid "Event information not longer stored"
 msgstr "Informacije o dogodku niso več shranjene"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid ""
 "If you change Mailgun settings, your Odoo URL or your sending domain, "
 "unregister webhooks and register them again to get automatic updates about "
@@ -140,23 +140,23 @@ msgstr ""
 "odjavite spletne kljuke in jih znova registrirajte, da boste prejemali "
 "samodejne posodobitve o poslanih e-poštnih sporočilih:"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,help:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_validation_key
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,help:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_validation_key
 msgid "Key used to validate emails."
 msgstr "Ključ za preverjanje e-poštnih naslovov."
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,help:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_webhooks_domain
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,help:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_webhooks_domain
 msgid "Leave empty to use the base Odoo URL."
 msgstr "Pustite prazno za uporabo osnovnega URL-ja Odoo."
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,help:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_domain
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,help:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_domain
 msgid "Leave empty to use the catch-all domain."
 msgstr "Pustite prazno za uporabo domene za zajem vse pošte."
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,help:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_api_url
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,help:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_api_url
 msgid ""
 "Leave this empty if your API endpoint is the default (https://api.mailgun."
 "net/)."
@@ -164,137 +164,137 @@ msgstr ""
 "Pustite prazno, če je vaša končna točka API privzeta (https://"
 "api.mailgun.net/)."
 
-#. module: mail_tracking_mailgun
-#: model:ir.model,name:mail_tracking_mailgun.model_ir_mail_server
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model,name:mail_recipient_tracking_mailgun.model_ir_mail_server
 msgid "Mail Server"
 msgstr "E-poštni strežnik"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model,name:mail_tracking_mailgun.model_mail_tracking_email
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model,name:mail_recipient_tracking_mailgun.model_mail_tracking_email
 msgid "MailTracking email"
 msgstr "Sledenje e-pošte"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model,name:mail_tracking_mailgun.model_mail_tracking_event
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model,name:mail_recipient_tracking_mailgun.model_mail_tracking_event
 msgid "MailTracking event"
 msgstr "Dogodek sledenja e-pošte"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.view_partner_form_mailgun
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.view_partner_form_mailgun
 msgid "Mailgun"
 msgstr "Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "Mailgun &gt; Settings &gt; API keys"
 msgstr "Mailgun &gt; Nastavitve &gt; Ključi API"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,field_description:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_api_url
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,field_description:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_api_url
 msgid "Mailgun API endpoint"
 msgstr "Končna točka API Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,field_description:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_api_key
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,field_description:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_api_key
 msgid "Mailgun API key"
 msgstr "Ključ API Mailgun"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/res_partner.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/res_partner.py:0
 #, python-format
 msgid "Mailgun Error. Mailbox verification value wasn't returned"
 msgstr "Napaka Mailgun. Vrednost preverjanja poštnega predala ni bila vrnjena"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,field_description:mail_tracking_mailgun.field_mail_tracking_event__mailgun_id
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,field_description:mail_recipient_tracking_mailgun.field_mail_tracking_event__mailgun_id
 msgid "Mailgun Event ID"
 msgstr "ID dogodka Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,field_description:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_domain
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,field_description:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_domain
 msgid "Mailgun domain"
 msgstr "Domena Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.constraint,message:mail_tracking_mailgun.constraint_mail_tracking_event_mailgun_id_unique
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.constraint,message:mail_recipient_tracking_mailgun.constraint_mail_tracking_event_mailgun_id_unique
 msgid "Mailgun event IDs must be unique!"
 msgstr "ID-ji dogodkov Mailgun morajo biti unikatni!"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,field_description:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_validation_key
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,field_description:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_validation_key
 msgid "Mailgun validation key"
 msgstr "Ključ za preverjanje Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,field_description:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_webhook_signing_key
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,field_description:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_webhook_signing_key
 msgid "Mailgun webhook signing key"
 msgstr "Podpisni ključ spletnih kljuk Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,field_description:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_webhooks_domain
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,field_description:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_webhooks_domain
 msgid "Mailgun webhooks domain"
 msgstr "Domena spletnih kljuk Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "Obtain keys in"
 msgstr "Pridobite ključe v"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "Other settings:"
 msgstr "Druge nastavitve:"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.mailgun_manual_check
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.mailgun_manual_check
 msgid "Re-sync Mailgun"
 msgstr "Ponovno sinhroniziraj Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "Register Mailgun webhooks"
 msgstr "Registriraj spletne kljuke Mailgun"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/controllers/main.py:0
+#: code:addons/mail_recipient_tracking_mailgun/controllers/main.py:0
 #, python-format
 msgid "Request is too old"
 msgstr "Zahteva je prestara"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/controllers/main.py:0
+#: code:addons/mail_recipient_tracking_mailgun/controllers/main.py:0
 #, python-format
 msgid "Request was already processed"
 msgstr "Zahteva je bila že obdelana"
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,help:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_api_key
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,help:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_api_key
 msgid "Secret API key used to authenticate with Mailgun."
 msgstr "Skrivni ključ API za avtentikacijo z Mailgun."
 
-#. module: mail_tracking_mailgun
-#: model:ir.model.fields,help:mail_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_webhook_signing_key
+#. module: mail_recipient_tracking_mailgun
+#: model:ir.model.fields,help:mail_recipient_tracking_mailgun.field_res_config_settings__mail_tracking_mailgun_webhook_signing_key
 msgid "Secret key used to validate incoming webhooks payload."
 msgstr "Skrivni ključ za preverjanje vsebine dohodnih spletnih kljuk."
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.view_partner_form_mailgun
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.view_partner_form_mailgun
 msgid "Set Bounced"
 msgstr "Nastavi kot odbito"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/mail_tracking_email.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/mail_tracking_email.py:0
 #, python-format
 msgid "There is no Mailgun API key!"
 msgstr "Ključ API Mailgun ni nastavljen!"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid ""
 "This will unregister ALL webhooks from Mailgun, which can include webhooks "
 "for other apps."
@@ -302,26 +302,26 @@ msgstr ""
 "S tem boste odjavili VSE spletne kljuke iz Mailgun, kar lahko vključuje tudi "
 "spletne kljuke za druge aplikacije."
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "Unregister Mailgun webhooks"
 msgstr "Odjavi spletne kljuke Mailgun"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.view_partner_form_mailgun
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.view_partner_form_mailgun
 msgid "Unset Bounced"
 msgstr "Odstrani oznako odbito"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/controllers/main.py:0
+#: code:addons/mail_recipient_tracking_mailgun/controllers/main.py:0
 #, python-format
 msgid "Wrong signature"
 msgstr "Napačen podpis"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/res_partner.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/res_partner.py:0
 #, python-format
 msgid ""
 "You need to configure mailgun.validation_key in order to be able to check "
@@ -330,44 +330,44 @@ msgstr ""
 "Za preverjanje veljavnosti e-pošte morate konfigurirati "
 "mailgun.validation_key"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "abcde0123456789abcde0123456789ab"
 msgstr "abcde0123456789abcde0123456789ab"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "enhances Odoo's mail tracking features."
 msgstr "izboljša funkcije sledenja e-pošti v Odoo."
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "https://api.mailgun.net"
 msgstr "https://api.mailgun.net"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "https://odoo.example.com"
 msgstr "https://odoo.example.com"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "key-abcde0123456789abcde0123456789ab"
 msgstr "key-abcde0123456789abcde0123456789ab"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "odoo.example.com"
 msgstr "odoo.example.com"
 
-#. module: mail_tracking_mailgun
-#: model_terms:ir.ui.view,arch_db:mail_tracking_mailgun.res_config_settings_view_form
+#. module: mail_recipient_tracking_mailgun
+#: model_terms:ir.ui.view,arch_db:mail_recipient_tracking_mailgun.res_config_settings_view_form
 msgid "pubkey-abcde0123456789abcde0123456789ab"
 msgstr "pubkey-abcde0123456789abcde0123456789ab"
 
-#. module: mail_tracking_mailgun
+#. module: mail_recipient_tracking_mailgun
 #. odoo-python
-#: code:addons/mail_tracking_mailgun/models/res_partner.py:0
+#: code:addons/mail_recipient_tracking_mailgun/models/res_partner.py:0
 #, python-format
 msgid "unknown"
 msgstr "neznano"
