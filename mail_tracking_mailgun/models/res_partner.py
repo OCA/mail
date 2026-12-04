@@ -57,7 +57,7 @@ class ResPartner(models.Model):
         timeout = (
             self.env["ir.config_parameter"]
             .sudo()
-            .get_param("mailgun.timeout", MAILGUN_TIMEOUT)
+            .get_float("mailgun.timeout", MAILGUN_TIMEOUT)
         )
         if not params.validation_key:
             raise UserError(
@@ -66,6 +66,7 @@ class ResPartner(models.Model):
                     " in order to be able to check mails validity"
                 )
             )
+        auto_check = self.env.context.get("mailgun_auto_check")
         for partner in self.filtered("email"):
             res = requests.get(
                 urljoin(params.api_url, "/v3/address/validate"),
@@ -73,25 +74,20 @@ class ResPartner(models.Model):
                 params={"address": partner.email, "mailbox_verification": True},
                 timeout=timeout,
             )
-            if (
-                not res
-                or res.status_code != 200
-                and not self.env.context.get("mailgun_auto_check")
-            ):
+            if not res or res.status_code != 200 and not auto_check:
                 raise UserError(
                     self.env._(
-                        f"Error {res.status_code} trying to check mail"
-                        or "of connection"
+                        "Error %(status_code)s trying to check mail",
+                        status_code=res.status_code,
                     )
                 )
             content = res.json()
-            if "mailbox_verification" not in content:
-                if not self.env.context.get("mailgun_auto_check"):
-                    raise UserError(
-                        self.env._(
-                            "Mailgun Error. Mailbox verification value wasn't returned"
-                        )
+            if "mailbox_verification" not in content and not auto_check:
+                raise UserError(
+                    self.env._(
+                        "Mailgun Error. Mailbox verification value wasn't returned"
                     )
+                )
             # Not a valid address: API sets 'is_valid' as False
             # and 'mailbox_verification' as None
             if not content["is_valid"]:
@@ -101,7 +97,7 @@ class ResPartner(models.Model):
                     " in order to avoid sending issues",
                     partner.email,
                 )
-                if not self.env.context.get("mailgun_auto_check"):
+                if not auto_check:
                     raise UserError(body)
                 partner.message_post(body=body)
             # If the mailbox is not valid API returns 'mailbox_verification'
@@ -113,21 +109,20 @@ class ResPartner(models.Model):
                     " in order to avoid sending issues",
                     partner.email,
                 )
-                if not self.env.context.get("mailgun_auto_check"):
+                if not auto_check:
                     raise UserError(body)
                 partner.message_post(body=body)
             # If Mailgun can't complete the validation request the API returns
             # 'mailbox_verification' as a string set to 'unknown'
-            if content["mailbox_verification"] == "unknown":
-                if not self.env.context.get("mailgun_auto_check"):
-                    raise UserError(
-                        self.env._(
-                            "%s couldn't be verified. Either the request couln't"
-                            " be completed or the mailbox provider doesn't "
-                            "support email verification",
-                            partner.email,
-                        )
+            if content["mailbox_verification"] == "unknown" and not auto_check:
+                raise UserError(
+                    self.env._(
+                        "%s couldn't be verified. Either the request couln't"
+                        " be completed or the mailbox provider doesn't "
+                        "support email verification",
+                        partner.email,
                     )
+                )
 
     def check_email_bounced(self):
         """
@@ -141,7 +136,7 @@ class ResPartner(models.Model):
         timeout = (
             self.env["ir.config_parameter"]
             .sudo()
-            .get_param("mailgun.timeout", MAILGUN_TIMEOUT)
+            .get_float("mailgun.timeout", MAILGUN_TIMEOUT)
         )
         for partner in self:
             res = requests.get(
@@ -166,11 +161,11 @@ class ResPartner(models.Model):
         timeout = (
             self.env["ir.config_parameter"]
             .sudo()
-            .get_param("mailgun.timeout", MAILGUN_TIMEOUT)
+            .get_float("mailgun.timeout", MAILGUN_TIMEOUT)
         )
         for partner in self:
             res = requests.post(
-                urljoin(api_url, "/v3/{domain}/bounces"),
+                urljoin(api_url, f"/v3/{domain}/bounces"),
                 auth=("api", api_key),
                 data={"address": partner.email},
                 timeout=timeout,
@@ -189,7 +184,7 @@ class ResPartner(models.Model):
         timeout = (
             self.env["ir.config_parameter"]
             .sudo()
-            .get_param("mailgun.timeout", MAILGUN_TIMEOUT)
+            .get_float("mailgun.timeout", MAILGUN_TIMEOUT)
         )
         for partner in self:
             res = requests.delete(

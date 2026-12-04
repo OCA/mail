@@ -9,6 +9,7 @@ from unittest.mock import patch
 from freezegun import freeze_time
 from werkzeug.exceptions import NotAcceptable
 
+from odoo import api
 from odoo.exceptions import MissingError, UserError, ValidationError
 from odoo.tests import Form
 from odoo.tools import mute_logger
@@ -28,6 +29,8 @@ _packagepath = "odoo.addons.mail_tracking_mailgun"
 
 @freeze_time("2016-08-12 17:00:00", tick=True)
 class TestMailgun(BaseCommon):
+    _test_user_groups = None
+
     def mail_send(self):
         mail = self.env["mail.mail"].create(
             {
@@ -114,7 +117,7 @@ class TestMailgun(BaseCommon):
         cls.MailTrackingController = MailTrackingController()
 
     @contextmanager
-    def _request_mock(self, reset_replay_cache=True):
+    def _request_mock(self, reset_replay_cache=True, env=None):
         # HACK https://github.com/odoo/odoo/pull/78424
         if MockRequest is None:
             self.skipTest("MockRequest not found, sorry")
@@ -122,7 +125,7 @@ class TestMailgun(BaseCommon):
             with suppress(AttributeError):
                 del self.env.registry._mail_tracking_mailgun_processed_tokens
         # Imitate Mailgun JSON request
-        mock = MockRequest(self.env)
+        mock = MockRequest(env if env is not None else self.env)
         with mock as request:
             request.dispatcher.jsonrequest = {
                 "signature": {
@@ -147,7 +150,7 @@ class TestMailgun(BaseCommon):
         return event
 
     def test_no_api_key(self):
-        self.env["ir.config_parameter"].set_param("mailgun.apikey", "")
+        self.env["ir.config_parameter"].set_str("mailgun.apikey", "")
         with self.assertRaises(ValidationError):
             self.env["mail.tracking.email"]._mailgun_values()
 
@@ -161,7 +164,7 @@ class TestMailgun(BaseCommon):
             self.env["mail.tracking.email"]._mailgun_values()
         # Now we set an specific domain for Mailgun:
         # i.e: we configure new EU zone without loosing old domain statistics
-        self.env["ir.config_parameter"].set_param("mailgun.domain", "eu.example.com")
+        self.env["ir.config_parameter"].set_str("mailgun.domain", "eu.example.com")
         self.test_event_delivered()
 
     @mute_logger("odoo.addons.mail_tracking_mailgun.models.mail_tracking_email")
@@ -233,6 +236,20 @@ class TestMailgun(BaseCommon):
         for event in events:
             self.assertAlmostEqual(event.timestamp, float(self.timestamp), 5)
             self.assertEqual(event.recipient, self.recipient)
+
+    def test_event_delivered_without_user(self):
+        """The webhook route is auth="none", so the request carries no user."""
+        # Only messages posted on a thread push the status update to the web
+        # client, which is the step that reads the current user.
+        self.tracking_email.mail_message_id.write(
+            {"model": "res.partner", "res_id": self.partner.id}
+        )
+        self.event.update({"event": "delivered"})
+        no_user_env = api.Environment(self.env.cr, None, {})
+        with self._request_mock(env=no_user_env):
+            self.MailTrackingController.mail_tracking_mailgun_webhook()
+        self.event_search("delivered")
+        self.assertEqual(self.tracking_email.state, "delivered")
 
     # https://documentation.mailgun.com/en/latest/user_manual.html#tracking-opens
     def test_event_opened(self):
@@ -437,7 +454,7 @@ class TestMailgun(BaseCommon):
         mock_request.get.return_value.status_code = 404
         with self.assertRaises(UserError):
             self.partner.check_email_validity()
-        self.env["ir.config_parameter"].set_param("mailgun.validation_key", "")
+        self.env["ir.config_parameter"].set_str("mailgun.validation_key", "")
         with self.assertRaises(UserError):
             self.partner.check_email_validity()
 
@@ -449,6 +466,7 @@ class TestMailgun(BaseCommon):
         self.assertFalse(self.partner.email_bounced)
         mock_request.get.return_value.status_code = 200
         self.partner.force_set_bounced()
+        self.assertIn("/v3/example.com/bounces", mock_request.post.call_args.args[0])
         self.partner.check_email_bounced()
         self.assertTrue(self.partner.email_bounced)
         mock_request.delete.return_value.status_code = 200
