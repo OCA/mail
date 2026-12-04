@@ -24,10 +24,12 @@ class MailNotification(models.Model):
         as WhatsApp doesn't guarantee the order of the status webhooks."""
         rank = WHATSAPP_STATUSES.index(status)
         to_update = self.filtered(
-            lambda n: n.notification_status == "sent"
-            and (
-                not n.whatsapp_status
-                or WHATSAPP_STATUSES.index(n.whatsapp_status) < rank
+            lambda n: (
+                n.notification_status == "sent"
+                and (
+                    not n.whatsapp_status
+                    or WHATSAPP_STATUSES.index(n.whatsapp_status) < rank
+                )
             )
         )
         to_update.write({"whatsapp_status": status})

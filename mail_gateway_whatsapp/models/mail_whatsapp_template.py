@@ -196,8 +196,9 @@ class MailWhatsAppTemplate(models.Model):
                 if var_name not in current_body_variables.mapped("name")
             ]
             deleted_variables = current_body_variables.filtered(
-                lambda var, body_variables=body_variables: var.name
-                not in body_variables
+                lambda var, body_variables=body_variables: (
+                    var.name not in body_variables
+                )
             )
 
             new_values += [
