@@ -243,6 +243,38 @@ class TestMailGatewayWhatsApp(MailGatewayTestCase, HttpCase):
         self.assertEqual(message.author_id, partner)
         self.assertFalse(message.parent_id)
 
+    def test_receive_message_partner_changed_phone(self):
+        # The partner was reached on WhatsApp with another number before
+        partner = self.env["res.partner"].create(
+            {"name": "DEMO", "phone": "+34699999999"}
+        )
+        gateway_channel = self.env["res.partner.gateway.channel"].create(
+            {
+                "partner_id": partner.id,
+                "gateway_id": self.gateway.id,
+                "gateway_token": "34600000001",
+            }
+        )
+        message = self.receive_message(self.message_01)
+        self.assertEqual(message.author_id, partner)
+        self.assertEqual(partner.gateway_channel_ids, gateway_channel)
+        self.assertEqual(gateway_channel.gateway_token, "34699999999")
+
+    def test_get_channel_partner_changed_phone(self):
+        channel = self.partner._whatsapp_get_channel("phone", self.gateway)
+        gateway_channel = self.partner.gateway_channel_ids
+        old_token = gateway_channel.gateway_token
+        self.partner.phone = "+34 600 000 001"
+        # The token format depends on whether phonenumbers is installed
+        new_token = self.partner._phone_format(number=self.partner.phone).replace(
+            "+", ""
+        )
+        new_channel = self.partner._whatsapp_get_channel("phone", self.gateway)
+        self.assertNotEqual(new_channel, channel)
+        self.assertEqual(self.partner.gateway_channel_ids, gateway_channel)
+        self.assertNotEqual(gateway_channel.gateway_token, old_token)
+        self.assertEqual(gateway_channel.gateway_token, new_token)
+
     def test_receive_message_internal_webhook_user(self):
         # A regular internal user must be able to create the channel of a new
         # contact, even if the HTTP request starts as the public user
