@@ -8,10 +8,13 @@ class MailThread(models.AbstractModel):
     _inherit = "mail.thread"
 
     def _notify_by_email_get_final_mail_values(
-        self, recipient_ids, base_mail_values, additional_values=None
+        self, recipient_ids, mail_values, recipient_cc_ids=None, additional_values=None
     ):
         res = super()._notify_by_email_get_final_mail_values(
-            recipient_ids, base_mail_values, additional_values=additional_values
+            recipient_ids,
+            mail_values,
+            recipient_cc_ids=recipient_cc_ids,
+            additional_values=additional_values,
         )
         model = self.env["ir.model"].sudo()._get(self._name)
         custom_mailserver = model.outgoing_mailserver_id
