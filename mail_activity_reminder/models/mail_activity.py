@@ -119,12 +119,18 @@ class MailActivity(models.Model):
             )
             tz = timezone(user.sudo().tz or "UTC")
             local_now = utc_now.astimezone(tz)
+            self_lang = self.with_context(lang=user.lang or self.env.lang)
 
-            subject = self.env._("Some activities you are assigned to expire soon.")
+            subject = self_lang.env._(
+                "Some activities you are assigned to expire soon."
+            )
 
-            body = self.env["ir.qweb"]._render(
+            body = self_lang.env["ir.qweb"]._render(
                 "mail_activity_reminder.message_activity_assigned",
-                dict(activities=activities, model_description="Activities"),
+                dict(
+                    activities=activities,
+                    model_description=self_lang.env._("Activities"),
+                ),
                 minimal_qcontext=True,
             )
             MailThread.message_notify(
