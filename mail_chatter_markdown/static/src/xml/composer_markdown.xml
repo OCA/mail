@@ -1,24 +1,36 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
+    <t t-name="mail_chatter_markdown.MarkdownButton">
+        <button
+            t-if="props.type === 'note' or (props.composer.message and props.composer.message.is_note)"
+            type="button"
+            class="o-mail-ChatterMarkdown-button btn btn-sm border-0 rounded-2 px-2"
+            t-att-class="{'btn-primary': state.isMarkdownMode, 'btn-light': !state.isMarkdownMode}"
+            t-att-aria-pressed="state.isMarkdownMode"
+            aria-label="Markdown"
+            title="Interpret this note as Markdown"
+            t-on-click="toggleMarkdownMode"
+        >
+            <i class="fa fa-fw fa-code" aria-hidden="true" />
+            <span class="ms-1">Markdown</span>
+        </button>
+    </t>
     <t
         t-name="mail_chatter_markdown.ComposerActions"
         t-inherit="mail.Composer.actions"
         t-inherit-mode="extension"
     >
         <xpath expr="//div[@t-ref='main-actions']" position="inside">
-            <button
-                t-if="props.type === 'note' and !props.composer.message"
-                type="button"
-                class="o-mail-ChatterMarkdown-button btn btn-sm border-0 rounded-2 px-2"
-                t-att-class="{'btn-primary': state.isMarkdownMode, 'btn-light': !state.isMarkdownMode}"
-                t-att-aria-pressed="state.isMarkdownMode"
-                aria-label="Markdown"
-                title="Interpret this note as Markdown"
-                t-on-click="toggleMarkdownMode"
-            >
-                <i class="fa fa-fw fa-code" aria-hidden="true" />
-                <span class="ms-1">Markdown</span>
-            </button>
+            <t t-call="mail_chatter_markdown.MarkdownButton" />
+        </xpath>
+    </t>
+    <t
+        t-name="mail_chatter_markdown.ComposerExtraActions"
+        t-inherit="mail.Composer.extraActions"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//div[@t-ref='main-actions']" position="inside">
+            <t t-call="mail_chatter_markdown.MarkdownButton" />
         </xpath>
     </t>
 </templates>

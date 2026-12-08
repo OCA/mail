@@ -1,8 +1,11 @@
 /* @odoo-module */
 
 import {Composer} from "@mail/core/common/composer";
+import {Message} from "@mail/core/common/message_model";
 import {Store} from "@mail/core/common/store_service";
+import {convertBrToLineBreak} from "@mail/utils/common/format";
 import {patch} from "@web/core/utils/patch";
+import {rpc} from "@web/core/network/rpc";
 
 patch(Composer.prototype, {
     setup() {
@@ -27,6 +30,27 @@ patch(Composer.prototype, {
             this.state.isMarkdownMode = false;
         }
     },
+
+    async editMessage() {
+        const composer = this.props.composer;
+        if (!this.state.isMarkdownMode || !composer.message?.is_note) {
+            return super.editMessage(...arguments);
+        }
+        if (this.askDeleteFromEdit) {
+            return super.editMessage(...arguments);
+        }
+        await this.processMessage(async (value) => {
+            await composer.message.edit(value, composer.attachments, {
+                mentionedChannels: composer.mentionedChannels,
+                mentionedPartners: composer.mentionedPartners,
+                markdownMode: true,
+            });
+        });
+        this.suggestion?.clearRawMentions();
+        if (!composer.text) {
+            this.state.isMarkdownMode = false;
+        }
+    },
 });
 
 patch(Store.prototype, {
@@ -41,5 +65,38 @@ patch(Store.prototype, {
             };
         }
         return params;
+    },
+});
+
+patch(Message.prototype, {
+    async edit(body, attachments = [], options = {}) {
+        if (!options.markdownMode) {
+            return super.edit(...arguments);
+        }
+        if (convertBrToLineBreak(this.body) === body && attachments.length === 0) {
+            return;
+        }
+        const validMentions = this.store.getMentionsFromText(body, {
+            mentionedChannels: options.mentionedChannels || [],
+            mentionedPartners: options.mentionedPartners || [],
+        });
+        const hadLink = this.hasLink;
+        const allAttachments = attachments.concat(this.attachment_ids);
+        const data = await rpc("/mail/message/update_content", {
+            attachment_ids: allAttachments.map((attachment) => attachment.id),
+            attachment_tokens: allAttachments.map(
+                (attachment) => attachment.access_token
+            ),
+            body,
+            message_id: this.id,
+            partner_ids: validMentions?.partners?.map((partner) => partner.id),
+            ...this.thread.rpcParams,
+            markdown_mode: true,
+        });
+        this.store.insert(data, {html: true});
+        if ((hadLink || this.hasLink) && this.store.hasLinkPreviewFeature) {
+            rpc("/mail/link_preview", {message_id: this.id}, {silent: true});
+        }
+        return data;
     },
 });

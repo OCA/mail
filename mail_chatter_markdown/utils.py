@@ -40,3 +40,14 @@ def prepare_markdown_post_data(post_data, context, is_internal):
         # Escape it when the Markdown flag is not valid for this request.
         post_data["body"] = html.escape(body, quote=False)
     return post_data, context
+
+
+def prepare_markdown_edit_body(body, markdown_mode, is_internal, is_note):
+    """Render explicitly marked internal note edits; escape other marked edits."""
+    if not markdown_mode:
+        return body
+    if not isinstance(body, str):
+        body = ""
+    if is_internal and is_note:
+        return markdown_to_html(body)
+    return html.escape(body, quote=False)

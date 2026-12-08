@@ -3,7 +3,11 @@
 
 from odoo.tests import TransactionCase, tagged
 
-from ..utils import markdown_to_html, prepare_markdown_post_data
+from ..utils import (
+    markdown_to_html,
+    prepare_markdown_edit_body,
+    prepare_markdown_post_data,
+)
 
 
 @tagged("post_install", "-at_install")
@@ -83,3 +87,47 @@ class TestMarkdownToHtml(TransactionCase):
         )
 
         self.assertEqual(result["body"], "")
+
+    def test_marked_internal_note_edits_are_rendered(self):
+        result = prepare_markdown_edit_body(
+            "## Edited\n\n**formatted**",
+            markdown_mode=True,
+            is_internal=True,
+            is_note=True,
+        )
+
+        self.assertIn("<h2>Edited</h2>", result)
+        self.assertIn("<strong>formatted</strong>", result)
+
+    def test_marked_non_note_edits_are_escaped(self):
+        result = prepare_markdown_edit_body(
+            "<script>alert(1)</script>",
+            markdown_mode=True,
+            is_internal=True,
+            is_note=False,
+        )
+
+        self.assertEqual(result, "&lt;script&gt;alert(1)&lt;/script&gt;")
+
+    def test_non_string_edit_body_is_treated_as_empty(self):
+        result = prepare_markdown_edit_body(
+            None,
+            markdown_mode=True,
+            is_internal=True,
+            is_note=True,
+        )
+
+        self.assertEqual(result, "")
+
+    def test_unmarked_note_edits_keep_the_original_body(self):
+        source = "## Not converted"
+
+        self.assertEqual(
+            prepare_markdown_edit_body(
+                source,
+                markdown_mode=False,
+                is_internal=True,
+                is_note=True,
+            ),
+            source,
+        )
