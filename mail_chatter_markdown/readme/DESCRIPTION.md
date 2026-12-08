@@ -1,0 +1,1 @@
+This addon adds an explicit Markdown mode to the Odoo chatter note composer. It is intended for text copied from ChatGPT, Claude, OpenWebUI, and similar chat tools. When enabled for a note, the Markdown source is rendered as sanitized HTML when the note is posted. Ordinary notes and outgoing messages keep the standard Odoo behavior.
