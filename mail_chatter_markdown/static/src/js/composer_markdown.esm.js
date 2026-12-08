@@ -1,19 +1,39 @@
 /* @odoo-module */
 
+import {markup, toRaw} from "@odoo/owl";
 import {Composer} from "@mail/core/common/composer";
 import {MailComposerChatGPT} from "@mail/core/web/mail_composer_chatgpt";
 import {Message} from "@mail/core/common/message_model";
 import {Store} from "@mail/core/common/store_service";
 import {_t} from "@web/core/l10n/translation";
 import {convertBrToLineBreak} from "@mail/utils/common/format";
-import {markup} from "@odoo/owl";
+import {messageActionsRegistry} from "@mail/core/common/message_actions";
 import {patch} from "@web/core/utils/patch";
 import {rpc} from "@web/core/network/rpc";
+
+const MARKDOWN_SOURCE_REGEXP =
+    /(^|\n)\s{0,3}(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s|```|\|[^|\n]+\|)|(?:\*\*[^*]+\*\*|__[^_]+__|`[^`]+`)/m;
+
+function hasMarkdownSource(content) {
+    const container = document.createElement("div");
+    container.innerHTML = String(content || "");
+    return MARKDOWN_SOURCE_REGEXP.test(
+        container.innerText || container.textContent || ""
+    );
+}
 
 patch(Composer.prototype, {
     setup() {
         super.setup(...arguments);
         this.state.isMarkdownMode = false;
+    },
+
+    get isMarkdownButtonVisible() {
+        const composer = this.props.composer;
+        if (this.props.type === "note" && !composer.message) {
+            return true;
+        }
+        return Boolean(composer.message?.is_note && hasMarkdownSource(composer.text));
     },
 
     get postData() {
@@ -108,11 +128,46 @@ patch(MailComposerChatGPT.prototype, {
     setup() {
         super.setup(...arguments);
         this.markdownBtnLabel = _t("Markdown");
+        this.lastMarkdownResult = null;
+    },
+
+    get canConvertMarkdown() {
+        return hasMarkdownSource(this.props.record.data.body);
     },
 
     async onConvertMarkdownButtonClick() {
-        const body = this.props.record.data.body || "";
+        const body = String(this.props.record.data.body || "");
+        if (!hasMarkdownSource(body) || body === this.lastMarkdownResult) {
+            return;
+        }
         const converted = await rpc("/mail_chatter_markdown/convert", {body});
+        this.lastMarkdownResult = converted;
         this.props.record.update({body: markup(converted)});
     },
+});
+
+messageActionsRegistry.add("convert-markdown", {
+    condition: (component) =>
+        component.props.message.is_note &&
+        component.props.message.editable &&
+        hasMarkdownSource(component.props.message.body),
+    icon: "fa fa-code",
+    title: _t("Convert Markdown"),
+    onClick: async (component) => {
+        const message = toRaw(component.props.message);
+        const converted = await rpc("/mail_chatter_markdown/convert", {
+            body: message.body,
+        });
+        const attachments = message.attachment_ids;
+        const data = await rpc("/mail/message/update_content", {
+            attachment_ids: attachments.map((attachment) => attachment.id),
+            attachment_tokens: attachments.map((attachment) => attachment.access_token),
+            body: converted,
+            message_id: message.id,
+            partner_ids: [],
+            ...message.thread.rpcParams,
+        });
+        component.store.insert(data, {html: true});
+    },
+    sequence: 79,
 });
