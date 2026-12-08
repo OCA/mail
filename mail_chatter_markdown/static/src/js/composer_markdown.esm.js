@@ -1,6 +1,6 @@
 /* @odoo-module */
 
-import {markup, toRaw} from "@odoo/owl";
+import {markup, toRaw, useState} from "@odoo/owl";
 import {Composer} from "@mail/core/common/composer";
 import {MailComposerChatGPT} from "@mail/core/web/mail_composer_chatgpt";
 import {Message} from "@mail/core/common/message_model";
@@ -128,21 +128,32 @@ patch(MailComposerChatGPT.prototype, {
     setup() {
         super.setup(...arguments);
         this.markdownBtnLabel = _t("Markdown");
+        this.markdownState = useState({converting: false});
         this.lastMarkdownResult = null;
     },
 
     get canConvertMarkdown() {
-        return hasMarkdownSource(this.props.record.data.body);
+        const body = String(this.props.record.data.body || "");
+        return (
+            !this.markdownState.converting &&
+            hasMarkdownSource(body) &&
+            body !== this.lastMarkdownResult
+        );
     },
 
     async onConvertMarkdownButtonClick() {
-        const body = String(this.props.record.data.body || "");
-        if (!hasMarkdownSource(body) || body === this.lastMarkdownResult) {
+        if (!this.canConvertMarkdown) {
             return;
         }
-        const converted = await rpc("/mail_chatter_markdown/convert", {body});
-        this.lastMarkdownResult = converted;
-        this.props.record.update({body: markup(converted)});
+        const body = String(this.props.record.data.body || "");
+        this.markdownState.converting = true;
+        try {
+            const converted = await rpc("/mail_chatter_markdown/convert", {body});
+            this.lastMarkdownResult = converted;
+            this.props.record.update({body: markup(converted)});
+        } finally {
+            this.markdownState.converting = false;
+        }
     },
 });
 
