@@ -29,7 +29,7 @@
         t-inherit="mail.Composer.extraActions"
         t-inherit-mode="extension"
     >
-        <xpath expr="//div[@t-ref='main-actions']" position="inside">
+        <xpath expr="//div[hasclass('o-mail-Composer-mainActions')]" position="inside">
             <t t-call="mail_chatter_markdown.MarkdownButton" />
         </xpath>
     </t>
