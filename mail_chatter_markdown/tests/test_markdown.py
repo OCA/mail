@@ -4,6 +4,7 @@
 from odoo.tests import TransactionCase, tagged
 
 from ..utils import (
+    markdown_editor_body_to_html,
     markdown_to_html,
     prepare_markdown_edit_body,
     prepare_markdown_post_data,
@@ -131,3 +132,19 @@ class TestMarkdownToHtml(TransactionCase):
             ),
             source,
         )
+
+    def test_empty_html_editor_body_returns_empty(self):
+        self.assertEqual(markdown_editor_body_to_html(""), "")
+
+    def test_converts_markdown_pasted_in_html_editor(self):
+        editor_body = (
+            "<p>## Synthèse</p><p><br></p><p>**Conclusion**</p>"
+            "<p><br></p><p>| Event | Time |</p>"
+            "<p>| --- | --- |</p><p>| Restart | 09:01 |</p>"
+        )
+
+        result = markdown_editor_body_to_html(editor_body)
+
+        self.assertIn("<h2>Synthèse</h2>", result)
+        self.assertIn("<strong>Conclusion</strong>", result)
+        self.assertIn("<table>", result)

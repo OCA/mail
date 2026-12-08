@@ -395,16 +395,17 @@ notes and outgoing messages keep the standard Odoo behavior.</p>
 </div>
 <div class="section" id="usage">
 <h2><a class="toc-backref" href="#toc-entry-1">Usage</a></h2>
-<p>Open <strong>Log note</strong> in a record’s chatter and paste the copied Markdown
-into the note composer. Click the <strong>Markdown</strong> button to enable
-formatting for that note, then post it. Headings, emphasis, lists,
-links, tables, and fenced code blocks are converted to HTML. Leave
-Markdown mode off for ordinary notes.</p>
-<p>The conversion is applied only to internal notes explicitly posted with
-Markdown mode enabled. The generated HTML is sanitized before it is
-stored. The Python-Markdown library must be installed in the Python
-environment used by Odoo; the module declares it as an external
-dependency.</p>
+<p>To post a Markdown note from a record’s chatter, open <strong>Log note</strong> (or
+the full note composer), paste the text copied from ChatGPT, Claude,
+OpenWebUI, or another chat tool, and click <strong>Markdown</strong>. In the full
+composer, the button is next to the existing AI button in the footer.
+Review the formatted content, then post the note.</p>
+<p>Headings, emphasis, lists, links, tables, and fenced code blocks are
+converted to HTML. The button is explicit and is not applied to ordinary
+messages. It also works when editing an existing internal note. The
+generated HTML is sanitized before it is stored.</p>
+<p>The Python-Markdown library must be installed in the Python environment
+used by Odoo; the module declares it as an external dependency.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h2><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h2>

@@ -1,9 +1,12 @@
 /* @odoo-module */
 
 import {Composer} from "@mail/core/common/composer";
+import {MailComposerChatGPT} from "@mail/core/web/mail_composer_chatgpt";
 import {Message} from "@mail/core/common/message_model";
 import {Store} from "@mail/core/common/store_service";
+import {_t} from "@web/core/l10n/translation";
 import {convertBrToLineBreak} from "@mail/utils/common/format";
+import {markup} from "@odoo/owl";
 import {patch} from "@web/core/utils/patch";
 import {rpc} from "@web/core/network/rpc";
 
@@ -98,5 +101,18 @@ patch(Message.prototype, {
             rpc("/mail/link_preview", {message_id: this.id}, {silent: true});
         }
         return data;
+    },
+});
+
+patch(MailComposerChatGPT.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.markdownBtnLabel = _t("Markdown");
+    },
+
+    async onConvertMarkdownButtonClick() {
+        const body = this.props.record.data.body || "";
+        const converted = await rpc("/mail_chatter_markdown/convert", {body});
+        this.props.record.update({body: markup(converted)});
     },
 });

@@ -5,7 +5,7 @@ import html
 
 import markdown
 
-from odoo.tools import html_sanitize
+from odoo.tools import html2plaintext, html_sanitize
 
 MARKDOWN_EXTENSIONS = ("fenced_code", "sane_lists", "tables")
 
@@ -19,6 +19,13 @@ def markdown_to_html(text):
     source = html.escape(text, quote=False)
     rendered = markdown.markdown(source, extensions=MARKDOWN_EXTENSIONS)
     return html_sanitize(rendered, sanitize_attributes=True, sanitize_style=True)
+
+
+def markdown_editor_body_to_html(body):
+    """Convert Markdown pasted into Odoo's rich HTML composer to sanitized HTML."""
+    if not isinstance(body, str) or not body:
+        return ""
+    return markdown_to_html(html2plaintext(body))
 
 
 def prepare_markdown_post_data(post_data, context, is_internal):

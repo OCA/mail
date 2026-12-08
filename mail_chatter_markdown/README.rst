@@ -46,17 +46,19 @@ notes and outgoing messages keep the standard Odoo behavior.
 Usage
 =====
 
-Open **Log note** in a record's chatter and paste the copied Markdown
-into the note composer. Click the **Markdown** button to enable
-formatting for that note, then post it. Headings, emphasis, lists,
-links, tables, and fenced code blocks are converted to HTML. Leave
-Markdown mode off for ordinary notes.
+To post a Markdown note from a record's chatter, open **Log note** (or
+the full note composer), paste the text copied from ChatGPT, Claude,
+OpenWebUI, or another chat tool, and click **Markdown**. In the full
+composer, the button is next to the existing AI button in the footer.
+Review the formatted content, then post the note.
 
-The conversion is applied only to internal notes explicitly posted with
-Markdown mode enabled. The generated HTML is sanitized before it is
-stored. The Python-Markdown library must be installed in the Python
-environment used by Odoo; the module declares it as an external
-dependency.
+Headings, emphasis, lists, links, tables, and fenced code blocks are
+converted to HTML. The button is explicit and is not applied to ordinary
+messages. It also works when editing an existing internal note. The
+generated HTML is sanitized before it is stored.
+
+The Python-Markdown library must be installed in the Python environment
+used by Odoo; the module declares it as an external dependency.
 
 Bug Tracker
 ===========

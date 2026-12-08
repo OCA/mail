@@ -65,3 +65,19 @@ class TestMarkdownNotePost(HttpCase):
 
         self.assertIn("<h2>Edited note</h2>", message.body)
         self.assertIn("<strong>formatted</strong>", message.body)
+
+    def test_full_composer_conversion_route(self):
+        self.authenticate("admin", "admin")
+        editor_body = (
+            "<p>## Synthèse</p><p><br></p><p><strong>Conclusion</strong></p>"
+            "<p><br></p><p>| Event | Time |</p>"
+            "<p>| --- | --- |</p><p>| Restart | 09:01 |</p>"
+        )
+
+        result = self.make_jsonrpc_request(
+            "/mail_chatter_markdown/convert", {"body": editor_body}
+        )
+
+        self.assertIn("<h2>Synthèse</h2>", result)
+        self.assertIn("<table>", result)
+        self.assertIn("<td>Restart</td>", result)

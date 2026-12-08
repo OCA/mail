@@ -6,7 +6,11 @@ from odoo.http import request
 
 from odoo.addons.mail.controllers.thread import ThreadController as MailThreadController
 
-from ..utils import prepare_markdown_edit_body, prepare_markdown_post_data
+from ..utils import (
+    markdown_editor_body_to_html,
+    prepare_markdown_edit_body,
+    prepare_markdown_post_data,
+)
 
 
 class ThreadController(MailThreadController):
@@ -53,3 +57,8 @@ class ThreadController(MailThreadController):
             partner_ids=partner_ids,
             **kwargs,
         )
+
+    @http.route("/mail_chatter_markdown/convert", type="json", auth="user")
+    def convert_markdown(self, body):
+        """Convert Markdown pasted into the full composer to sanitized HTML."""
+        return markdown_editor_body_to_html(body)

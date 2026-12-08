@@ -33,4 +33,21 @@
             <t t-call="mail_chatter_markdown.MarkdownButton" />
         </xpath>
     </t>
+    <t
+        t-name="mail_chatter_markdown.MailComposerChatGPT"
+        t-inherit="mail.MailComposerChatGPT"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//button" position="after">
+            <button
+                type="button"
+                class="btn btn-light"
+                title="Convert pasted Markdown to formatted HTML"
+                t-on-click="onConvertMarkdownButtonClick"
+            >
+                <i class="fa fa-fw fa-code" aria-hidden="true" />
+                <t t-out="markdownBtnLabel" />
+            </button>
+        </xpath>
+    </t>
 </templates>
