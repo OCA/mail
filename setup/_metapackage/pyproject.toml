@@ -1,8 +1,9 @@
 [project]
 name = "odoo-addons-oca-mail"
-version = "20.0.20261202.0"
+version = "20.0.20261209.0"
 dependencies = [
     "odoo-addon-mail_activity_board==20.0.*",
+    "odoo-addon-mail_forward==20.0.*",
     "odoo-addon-mail_gateway==20.0.*",
     "odoo-addon-mail_message_search==20.0.*",
     "odoo-addon-mail_show_follower==20.0.*",
