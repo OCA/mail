@@ -11,7 +11,11 @@ patch(Composer.prototype, {
      * @override
      */
     async sendMessage() {
-        if (this.props.type === "message" && !this.props.composer.message) {
+        if (
+            this.props.type === "message" &&
+            !this.props.composer.message &&
+            !this.isSendButtonDisabled
+        ) {
             const {promise, resolve} = Promise.withResolvers();
             // Closing the dialog (Esc, ×) triggers `cancel` as well.
             this.store.env.services.dialog.add(ConfirmationDialog, {
