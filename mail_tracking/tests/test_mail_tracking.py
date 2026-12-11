@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 import base64
 import time
+from datetime import datetime, timedelta
 from unittest.mock import Mock, patch
 
 from lxml import etree
@@ -1380,6 +1381,37 @@ class TestMailTracking(TransactionCase, MockSmtplibCase):
         self.assertEqual(
             self.recipient.with_user(user_employee).tracking_emails_count,
             0,
+        )
+
+    def test_search_keeps_order_for_non_superuser(self):
+        """The access filter keeps the order, and ungrouped aggregates work."""
+        user = mail_new_test_user(
+            self.env,
+            login="tracking-order",
+            groups="base.group_user",
+            name="Tracking Order User",
+        )
+        Tracking = self.env["mail.tracking.email"]
+        base = datetime(2026, 1, 1, 12, 0, 0)
+        # Non-monotonic time so the default (time desc) order differs from the
+        # id order; no message/mail/partner -> visible to anyone.
+        trackings = Tracking
+        for minutes in (3, 0, 5, 1, 4, 2):
+            trackings |= Tracking.create(
+                {"name": "order test", "time": base + timedelta(minutes=minutes)}
+            )
+        domain = [("id", "in", trackings.ids)]
+        as_superuser = Tracking.search(domain).ids
+        as_user = Tracking.with_user(user).search(domain).ids
+        self.assertEqual(
+            as_user,
+            as_superuser,
+            "the ACL filter must keep the requested order for a non-superuser",
+        )
+        web_result = Tracking.with_user(user).web_search_read(domain, {"name": {}})
+        self.assertEqual([r["id"] for r in web_result["records"]], as_superuser)
+        self.assertEqual(
+            Tracking.with_user(user)._read_group(domain, aggregates=["__count"]), [(6,)]
         )
 
 

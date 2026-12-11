@@ -161,7 +161,9 @@ class MailTrackingEmail(models.Model):
         if not (self.env.is_superuser() or bypass_access):
             records = self.browse(query)
             allowed_ids = self._get_allowed_ids(records.ids)
-            return self.browse(allowed_ids)._as_query(order)
+            # _get_allowed_ids returns a set: filter the ids of the ordered query
+            ordered_ids = [id_ for id_ in records.ids if id_ in allowed_ids]
+            return self.browse(ordered_ids)._as_query(order)
 
         return query
 
