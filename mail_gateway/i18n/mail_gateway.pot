@@ -269,6 +269,11 @@ msgid "Body content is the same as the template"
 msgstr ""
 
 #. module: mail_gateway
+#: model:ir.model.fields,field_description:mail_gateway.field_mail_compose_gateway_message__can_attach_attachment
+msgid "Can Attach Attachment"
+msgstr ""
+
+#. module: mail_gateway
 #: model:ir.model.fields,field_description:mail_gateway.field_mail_compose_gateway_message__can_edit_body
 msgid "Can Edit Body"
 msgstr ""
@@ -410,6 +415,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail_gateway.field_res_partner_gateway_channel__display_name
 #: model:ir.model.fields,field_description:mail_gateway.field_res_users__display_name
 msgid "Display Name"
+msgstr ""
+
+#. module: mail_gateway
+#: model:ir.model.fields,field_description:mail_gateway.field_mail_compose_gateway_message__display_object_attachment_ids
+msgid "Display Object Attachment"
 msgstr ""
 
 #. module: mail_gateway
