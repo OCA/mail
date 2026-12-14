@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="email_template_form" model="ir.ui.view">
+        <field name="name">mail.template.form.inherit.mail_no_portal_link</field>
+        <field name="model">mail.template</field>
+        <field name="inherit_id" ref="mail.email_template_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//page[@name='email_configuration']//field[@name='scheduled_date']"
+                position="after"
+            >
+                <field name="include_portal_link" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
