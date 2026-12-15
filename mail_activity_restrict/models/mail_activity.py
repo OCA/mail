@@ -1,3 +1,6 @@
+# Copyright 2026 glueckkanja AG
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
 """Restrict mail.activity modifications to the assigned user."""
 
 from odoo import models
