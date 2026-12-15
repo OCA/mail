@@ -28,12 +28,24 @@ Mail Activity Write Restriction
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-When the activity type option "Restrict Write to Assigned User" on an
-activity type is enabled, only the assigned user can edit or mark the
-activity as done.
+When the option "Restrict Write to Assigned User" is enabled on an
+activity type, only the assigned user can edit, mark as done, cancel or
+delete activities of that type. For other users the chatter hides these
+buttons.
 
 The restriction is enforced through the activity access check, so it
-applies consistently to write and done flows.
+applies consistently to write, done and cancel flows. Anybody allowed to
+create an activity may still assign it to another user; afterwards only
+the assigned user can hand it over to somebody else.
+
+Because the check applies to every write made as the current user, a
+flagged type also refuses writes that business code makes on behalf of a
+user who is not the assignee: for example approval flows that close or
+reschedule their activities (``activity_feedback``, ``activity_unlink``,
+``activity_reschedule``) when a manager approves, or the synchronisation
+of meeting activities with their calendar events. Enable the option only
+on dedicated activity types, not on generic types such as To Do or
+Meeting, or on types used by approval flows.
 
 **Table of contents**
 
@@ -66,6 +78,18 @@ Do not contact contributors directly about support or help with technical issues
 Credits
 =======
 
+Authors
+-------
+
+* glueckkanja AG
+
+Contributors
+------------
+
+-  `glueckkanja AG <https://glueckkanja.com/>`__
+
+   -  Christopher Rogos (crogos@gmail.com)
+
 Maintainers
 -----------
 
@@ -78,6 +102,14 @@ This module is maintained by the OCA.
 OCA, or the Odoo Community Association, is a nonprofit organization whose
 mission is to support the collaborative development of Odoo features and
 promote its widespread use.
+
+.. |maintainer-CRogos| image:: https://github.com/CRogos.png?size=40px
+    :target: https://github.com/CRogos
+    :alt: CRogos
+
+Current `maintainer <https://odoo-community.org/page/maintainer-role>`__:
+
+|maintainer-CRogos| 
 
 This module is part of the `OCA/mail <https://github.com/OCA/mail/tree/18.0/mail_activity_restrict>`_ project on GitHub.
 
