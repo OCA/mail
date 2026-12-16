@@ -77,6 +77,30 @@ class TestMailDebrand(common.TransactionCase):
             "Aangeboden door",
         )
 
+    def test_debrand_template_sent_with_layout(self):
+        partner = self.env["res.partner"].create(
+            {"name": "Test Partner", "email": "partner@example.com"}
+        )
+        template = self.env["mail.template"].create(
+            {
+                "name": "Test Template",
+                "model_id": self.env["ir.model"]._get_id("res.partner"),
+                "subject": "Hello",
+                "email_to": "{{ object.email }}",
+                "body_html": "<p>Template content</p>",
+            }
+        )
+        mail = self.env["mail.mail"].browse(
+            template.send_mail(
+                partner.id, email_layout_xmlid="mail.mail_notification_light"
+            )
+        )
+        self.assertIn("Template content", mail.mail_message_id.body)
+        self.assertNotIn("odoo.com", mail.mail_message_id.body)
+        body = mail._prepare_outgoing_body()
+        self.assertIn("Template content", body)
+        self.assertNotIn("odoo.com", body)
+
     def test_body_intact(self):
         """The message body should never be changed"""
         MailMessage = self.env["mail.mail"]
