@@ -1295,7 +1295,11 @@ class TestMailGatewayController(MailGatewayTestCase):
         mock_req.httprequest.method = method
         mock_req.httprequest.get_data.return_value = data
         mock_req.httprequest.charset = "utf-8"
-        mock_req.make_response.side_effect = lambda body, headers=None: body
+
+        def make_response(body, headers=None, status=None):
+            return body
+
+        mock_req.make_response.side_effect = make_response
         return mock_req
 
     def _call(self, token, method="POST", data=b"{}"):
@@ -1308,23 +1312,25 @@ class TestMailGatewayController(MailGatewayTestCase):
             self.controller.post_update(self.GATEWAY_TYPE, token)
         return mock_req
 
-    def test_post_unknown_token_returns_empty(self):
+    def test_post_unknown_token_returns_404(self):
         # Unknown token → controller logs a WARNING; suppress it to avoid CI failure.
         with self.assertLogs("odoo.addons.mail_gateway.controllers.gateway", "WARNING"):
             mock_req = self._call("unknown-key")
         self.assertEqual(json.loads(mock_req.make_response.call_args[0][0]), {})
+        self.assertEqual(mock_req.make_response.call_args.kwargs.get("status"), 404)
 
     def test_post_integrated_gateway(self):
         self.env.transaction.invalidate_ormcache()
         mock_req = self._call("ctrl-wh-key", data=json.dumps({"msg": "hello"}).encode())
         self.assertEqual(json.loads(mock_req.make_response.call_args[0][0]), {})
+        self.assertIsNone(mock_req.make_response.call_args.kwargs.get("status"))
 
     def test_get_no_pending_returns_empty(self):
         # Gateway is "integrated", not "pending" — GET returns {}
         mock_req = self._call("ctrl-wh-key", method="GET")
         self.assertEqual(json.loads(mock_req.make_response.call_args[0][0]), {})
 
-    def test_post_unverified_returns_empty(self):
+    def test_post_unverified_returns_403(self):
         # _verify_update returns False → controller logs a WARNING and returns {}.
         impl_cls = type(self.env["mail.gateway.abstract"])
         self.env.transaction.invalidate_ormcache()
@@ -1336,6 +1342,7 @@ class TestMailGatewayController(MailGatewayTestCase):
                 "ctrl-wh-key", data=json.dumps({"msg": "hi"}).encode()
             )
         self.assertEqual(json.loads(mock_req.make_response.call_args[0][0]), {})
+        self.assertEqual(mock_req.make_response.call_args.kwargs.get("status"), 403)
 
     def test_get_pending_calls_receive_get_update(self):
         gw = self.env["mail.gateway"].create(
