@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 AhaSend B.V.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ahasend</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <!-- In the Emails block of the general settings, after Odoo's own
+                 Gmail and Outlook settings -->
+            <setting id="email-outlook-setting" position="after">
+                <setting
+                    id="mail_ahasend"
+                    string="Use AhaSend"
+                    help="Send, track, receive and test email through your AhaSend account."
+                    documentation="https://ahasend.com/docs/guides/odoo#connect-your-account"
+                >
+                    <field name="mail_ahasend_enabled" />
+                    <field name="mail_ahasend_url_is_public" invisible="1" />
+                    <div
+                        id="mail_ahasend_settings"
+                        class="content-group"
+                        invisible="not mail_ahasend_enabled"
+                    >
+                        <div class="row mt16">
+                            <label
+                                for="mail_ahasend_account_id"
+                                string="Account ID"
+                                class="col-lg-4 o_light_label"
+                            />
+                            <field
+                                class="col-lg-8"
+                                name="mail_ahasend_account_id"
+                                required="mail_ahasend_enabled"
+                            />
+                        </div>
+                        <div class="row">
+                            <label
+                                for="mail_ahasend_api_key"
+                                string="Secret key"
+                                class="col-lg-4 o_light_label"
+                            />
+                            <field
+                                class="col-lg-8"
+                                name="mail_ahasend_api_key"
+                                password="True"
+                                required="mail_ahasend_enabled"
+                            />
+                        </div>
+                        <div class="row">
+                            <label
+                                for="mail_ahasend_domain"
+                                string="Sending domain"
+                                class="col-lg-4 o_light_label"
+                            />
+                            <field
+                                class="col-lg-8"
+                                name="mail_ahasend_domain"
+                                placeholder="All domains"
+                            />
+                        </div>
+                        <field name="mail_ahasend_url_is_inferred" invisible="1" />
+                        <div class="row" invisible="mail_ahasend_url_is_inferred">
+                            <label
+                                for="mail_ahasend_base_url"
+                                string="Odoo URL"
+                                class="col-lg-4 o_light_label"
+                            />
+                            <field
+                                class="col-lg-8"
+                                name="mail_ahasend_base_url"
+                                placeholder="https://odoo.example.com"
+                            />
+                        </div>
+                        <div
+                            class="text-warning"
+                            invisible="mail_ahasend_url_is_public"
+                        >
+                            <i class="fa fa-exclamation-triangle" title="Warning" />
+                            AhaSend can only send events and email to a public https:// address.
+                        </div>
+                    </div>
+                </setting>
+            </setting>
+        </field>
+    </record>
+    <record id="res_config_settings_view_form_sending" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ahasend.sending</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail_ahasend.res_config_settings_view_form" />
+        <!-- Views apply by priority, each one right after the AhaSend setting:
+             the highest priority comes first. Sending, tracking, inbound,
+             test copies, toolbox. -->
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='mail_ahasend']" position="after">
+                <setting
+                    id="mail_ahasend_sending"
+                    string="AhaSend sending"
+                    documentation="https://ahasend.com/docs/guides/odoo#send-odoo%E2%80%99s-email-through-ahasend"
+                    help="Send the email of Odoo from your sending domain through AhaSend."
+                    invisible="not mail_ahasend_enabled"
+                >
+                    <field name="mail_ahasend_sending_credential_id" invisible="1" />
+                    <div class="content-group">
+                        <div
+                            class="mt8"
+                            invisible="not mail_ahasend_sending_credential_id"
+                        >
+                            <div class="text-success">
+                                <i class="fa fa-check" title="Connected" /> Connected.
+                                Odoo sends email from the sending domain through
+                                AhaSend.
+                            </div>
+                            <div class="text-muted">
+                                AhaSend accepts a new credential after a minute or
+                                two. Senders on another domain do not go through
+                                this mail server.
+                            </div>
+                        </div>
+                        <div class="mt8">
+                            <button
+                                type="object"
+                                name="action_ahasend_connect_sending"
+                                noSaveDialog="true"
+                                string="Send through AhaSend"
+                                icon="oi-arrow-right"
+                                class="btn-link"
+                                invisible="mail_ahasend_sending_credential_id"
+                            />
+                            <button
+                                type="object"
+                                name="action_ahasend_disconnect_sending"
+                                string="Disconnect sending"
+                                icon="oi-arrow-right"
+                                class="btn-link"
+                                invisible="not mail_ahasend_sending_credential_id"
+                                confirm="This deletes the SMTP credential in AhaSend and the mail server in Odoo. Odoo then sends no email through AhaSend."
+                            />
+                            <div
+                                class="text-muted"
+                                invisible="mail_ahasend_sending_credential_id"
+                            >
+                                Adds an outgoing mail server that sends from the
+                                sending domain, with an SMTP credential of its own
+                                in AhaSend.
+                            </div>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
