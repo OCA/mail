@@ -74,6 +74,22 @@ class TestMailRestrictFollowerSelection(TransactionCase):
             self.partner, self.partner.message_follower_ids.mapped("partner_id")
         )
 
+    def test_followers_outside_domain(self):
+        """Followers outside the domain, like the ones added before the
+        restriction, are still listed"""
+        partner_other = self.env["res.partner"].create({"name": "Other partner"})
+        self.partner.with_context(no_restrict_follower=True).message_subscribe(
+            partner_ids=partner_other.ids
+        )
+        self.partner.invalidate_recordset(["message_partner_ids"])
+        self.assertIn(partner_other, self.partner.message_partner_ids)
+
+    def test_fields_get_domain(self):
+        """The domain still restricts the followers offered in the web client"""
+        fields_info = self.env["res.partner"].fields_get(["message_partner_ids"])
+        domain = fields_info["message_partner_ids"]["domain"]
+        self.assertIn("category_id.name", str(domain))
+
     def test_get_view_eval(self):
         """Check using safe_eval in field_view_get."""
         self._use_ref_in_domain()
