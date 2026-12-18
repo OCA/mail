@@ -51,11 +51,14 @@ class GatewayController(Controller):
             _logger.warning(
                 "Gateway was not found for token %s with usage %s", token, usage
             )
+            # Not 200: the provider must not consider the update delivered
+            # (it is dropped otherwise) and can retry it later.
             return request.make_response(
                 json.dumps({}),
                 [
                     ("Content-Type", "application/json"),
                 ],
+                status=404,
             )
         charset = (
             hasattr(request.httprequest, "charset")
@@ -71,11 +74,14 @@ class GatewayController(Controller):
             _logger.warning(
                 "Message could not be verified for token %s with usage %s", token, usage
             )
+            # Not 200: a rejected (e.g. badly signed) update must show up as
+            # an error on the provider side instead of a successful delivery.
             return request.make_response(
                 json.dumps({}),
                 [
                     ("Content-Type", "application/json"),
                 ],
+                status=403,
             )
         _logger.debug(
             "Received message for token %s with usage %s: %s",

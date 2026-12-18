@@ -211,11 +211,14 @@ class TestMailGatewayWhatsApp(MailGatewayTestCase, HttpCase):
                 hashlib.sha256,
             ).hexdigest()
             headers_dict["x-hub-signature-256"] = f"sha256={hex_dig}"
-        self.url_open(
+        response = self.url_open(
             f"/gateway/{self.gateway.gateway_type}/{webhook}/update",
             data=data,
             headers=headers_dict,
-        ).raise_for_status()
+        )
+        if headers:
+            response.raise_for_status()
+        return response
 
     def receive_message(self, message):
         self.gateway.webhook_key = self.webhook
@@ -409,7 +412,8 @@ class TestMailGatewayWhatsApp(MailGatewayTestCase, HttpCase):
         self.gateway.webhook_key = self.webhook
         self.gateway.set_webhook()
         self.integrate_webhook()
-        self.set_message(self.message_01, self.webhook, False)
+        response = self.set_message(self.message_01, self.webhook, False)
+        self.assertEqual(response.status_code, 403)
         self.assertFalse(
             self.env["discuss.channel"].search([("gateway_id", "=", self.gateway.id)])
         )
@@ -429,11 +433,12 @@ class TestMailGatewayWhatsApp(MailGatewayTestCase, HttpCase):
             "Content-Type": "application/json",
             "x-hub-signature-256": f"sha256=1234{hex_dig}",
         }
-        self.url_open(
+        response = self.url_open(
             f"/gateway/{self.gateway.gateway_type}/{self.webhook}/update",
             data=data,
             headers=headers,
-        ).raise_for_status()
+        )
+        self.assertEqual(response.status_code, 403)
         self.assertFalse(
             self.env["discuss.channel"].search([("gateway_id", "=", self.gateway.id)])
         )
