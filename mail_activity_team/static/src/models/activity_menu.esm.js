@@ -30,7 +30,9 @@ patch(ActivityMenu.prototype, {
     },
 
     deactivateButtons() {
-        this.rootRef.el.querySelector(".o_filter_nav_item").classList.remove("active");
+        for (const el of this.rootRef.el.querySelectorAll(".o_filter_nav_item")) {
+            el.classList.remove("active");
+        }
     },
     onClickActivityFilter(filter) {
         this.activateFilter(this.rootRef.el.querySelector("." + filter));
