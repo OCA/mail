@@ -321,14 +321,17 @@ class TestMailGatewayTelegram(MailGatewayTestCase, HttpCase):
             self.gateway.remove_webhook()
         self.assertFalse(self.gateway.integrated_webhook_state)
 
-    def set_message(self, message, webhook, timeout=12):
-        self.url_open(
+    def set_message(self, message, webhook, timeout=12, check=True):
+        response = self.url_open(
             f"/gateway/{self.gateway.gateway_type}/{webhook}/update",
             data=json.dumps(message),
             headers={"Content-Type": "application/json"},
             timeout=timeout,
             # We need to increase the timeout to avoid the test to fail on sticker....
-        ).raise_for_status()
+        )
+        if check:
+            response.raise_for_status()
+        return response
 
     def test_webhook_unsecure_channel(self):
         self.gateway.webhook_key = self.webhook
@@ -417,7 +420,10 @@ class TestMailGatewayTelegram(MailGatewayTestCase, HttpCase):
             self.env["discuss.channel"].search([("gateway_id", "=", self.gateway.id)])
         )
         with self.assertLogs(level="WARNING"):
-            self.set_message(self.message_01, self.webhook + self.webhook)
+            response = self.set_message(
+                self.message_01, self.webhook + self.webhook, check=False
+            )
+        self.assertEqual(response.status_code, 404)
         self.assertFalse(
             self.env["discuss.channel"].search([("gateway_id", "=", self.gateway.id)])
         )
