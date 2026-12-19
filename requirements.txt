@@ -2,4 +2,5 @@
 cairosvg
 lottie
 python-telegram-bot
+requests
 requests_toolbelt
