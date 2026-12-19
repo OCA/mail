@@ -1,0 +1,2 @@
+# Temporary until OCA/mail#310 is merged. Remove before merging this PR.
+odoo-addon-mail_recipient_tracking @ git+https://github.com/OCA/mail.git@b94bfed693590792afaf827a4cb08e91d22659d4#subdirectory=mail_recipient_tracking
