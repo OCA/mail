@@ -4,7 +4,7 @@
 {
     "name": "Mail Telegram Gateway",
     "summary": "Set a gateway for telegram",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "license": "AGPL-3",
     "author": "Creu Blanca,Dixmit,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/mail",
