@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 AhaSend B.V.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo noupdate="1">
+    <!-- A backstop for webhook events that never reached Odoo: it asks
+         AhaSend for the status of the recent emails that have no news yet.
+         Odoo's neutralization turns it off in a copy. -->
+    <record id="ir_cron_ahasend_sync" model="ir.cron">
+        <field name="name">AhaSend: sync delivery statuses</field>
+        <field name="model_id" ref="mail_tracking.model_mail_tracking_email" />
+        <field name="state">code</field>
+        <field name="code">model._ahasend_sync_cron()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

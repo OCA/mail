@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 AhaSend B.V.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo noupdate="1">
+    <!-- The arguments of these jobs hold the recipient and the subject of
+         an email: done jobs are removed after a day. -->
+    <record id="queue_job_channel_ahasend" model="queue.job.channel">
+        <field name="name">ahasend</field>
+        <field name="parent_id" ref="queue_job.channel_root" />
+        <field name="removal_interval">1</field>
+    </record>
+    <record id="queue_job_function_ahasend_event_deferred" model="queue.job.function">
+        <field name="model_id" ref="mail_tracking.model_mail_tracking_email" />
+        <field name="method">_ahasend_event_deferred</field>
+        <field name="channel_id" ref="queue_job_channel_ahasend" />
+    </record>
+</odoo>
