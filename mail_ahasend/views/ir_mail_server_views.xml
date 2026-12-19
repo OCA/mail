@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 AhaSend B.V.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="ir_mail_server_form" model="ir.ui.view">
+        <field name="model">ir.mail_server</field>
+        <field name="inherit_id" ref="base.ir_mail_server_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="ahasend" string="AhaSend" groups="base.group_system">
+                    <group name="ahasend">
+                        <group name="ahasend_account" string="Account">
+                            <field name="ahasend_account_id" />
+                            <field name="ahasend_api_key" password="True" />
+                        </group>
+                        <group name="ahasend_sending" string="Sending">
+                            <field name="ahasend_credential_id" />
+                            <button
+                                name="action_ahasend_create_credential"
+                                type="object"
+                                string="Create SMTP credential"
+                                class="btn-primary"
+                                colspan="2"
+                                invisible="ahasend_credential_id or not ahasend_api_key"
+                            />
+                            <button
+                                name="action_ahasend_delete_credential"
+                                type="object"
+                                string="Delete SMTP credential"
+                                colspan="2"
+                                invisible="not ahasend_credential_id"
+                                confirm="Odoo stops sending through this mail server. Delete the credential in AhaSend?"
+                            />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
