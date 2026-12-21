@@ -37,10 +37,11 @@ class MailThread(models.AbstractModel):
     @api.model
     def _message_route_process_autoreply(self, message, message_dict, routes):
         """Determine if some message is an autoreply"""
+        auto_submitted = message.get("Auto-Submitted")
+        auto_response_suppress = message.get("X-Auto-Response-Suppress")
         return (
-            message["Auto-Submitted"]
-            and message["Auto-Submitted"] != "no"
-            or message["X-Auto-Response-Suppress"]
-            and set(message["X-Auto-Response-Suppress"].split(", "))
-            & set(["AutoReply", "All"])
+            auto_submitted
+            and auto_submitted != "no"
+            or auto_response_suppress
+            and set(auto_response_suppress.split(", ")) & set(["AutoReply", "All"])
         )
