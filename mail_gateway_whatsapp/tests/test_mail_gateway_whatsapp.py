@@ -246,6 +246,73 @@ class TestMailGatewayWhatsApp(MailGatewayTestCase, HttpCase):
         self.assertEqual(message.author_id, partner)
         self.assertFalse(message.parent_id)
 
+    def _bsuid_message(self, bsuid):
+        """Incoming message of a user whose phone number is not shared."""
+        return {
+            "object": "whatsapp_business_account",
+            "entry": [
+                {
+                    "id": "WHATSAPP_BUSINESS_ACCOUNT_ID",
+                    "changes": [
+                        {
+                            "value": {
+                                "messaging_product": "whatsapp",
+                                "metadata": {
+                                    "display_phone_number": "1234",
+                                    "phone_number_id": "1234",
+                                },
+                                "contacts": [
+                                    {
+                                        "profile": {
+                                            "name": "NAME",
+                                            "username": "@user",
+                                        },
+                                        "user_id": bsuid,
+                                    }
+                                ],
+                                "messages": [
+                                    {
+                                        "from_user_id": bsuid,
+                                        "id": "wamid.BSUID",
+                                        "timestamp": "1234",
+                                        "text": {"body": "MESSAGE_BODY"},
+                                        "type": "text",
+                                    }
+                                ],
+                            },
+                            "field": "messages",
+                        }
+                    ],
+                }
+            ],
+        }
+
+    def test_receive_message_bsuid(self):
+        # A user without a shared phone number is identified by its BSUID
+        bsuid = "GB.13491208655302741918"
+        message = self.receive_message(self._bsuid_message(bsuid))
+        chat = message.model and self.env[message.model].browse(message.res_id)
+        self.assertEqual(chat.gateway_channel_token, bsuid)
+        self.assertEqual(chat.name, "NAME")
+        self.assertFalse(message.author_id)
+        self.assertEqual(message.author_guest_id.gateway_token, bsuid)
+
+    def test_send_message_bsuid(self):
+        # Replies to a BSUID use the "recipient" field instead of "to"
+        bsuid = "GB.13491208655302741918"
+        message = self.receive_message(self._bsuid_message(bsuid))
+        chat = self.env[message.model].browse(message.res_id)
+        with patch("requests.post") as post_mock:
+            post_mock.return_value = MagicMock()
+            chat.message_post(
+                body="Hello",
+                subtype_xmlid="mail.mt_comment",
+                message_type="comment",
+            )
+        payload = post_mock.call_args.kwargs["json"]
+        self.assertEqual(payload["recipient"], bsuid)
+        self.assertNotIn("to", payload)
+
     def test_receive_message_internal_webhook_user(self):
         # A regular internal user must be able to create the channel of a new
         # contact, even if the HTTP request starts as the public user
