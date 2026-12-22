@@ -57,7 +57,13 @@ class TestMailCcBccRecipients(TransactionCase, MailCase):
         )
 
     def _send(
-        self, subject, partners_to, partners_cc, partners_bcc, mail_unlink_sent=False
+        self,
+        subject,
+        partners_to,
+        partners_cc,
+        partners_bcc,
+        mail_unlink_sent=False,
+        message_type="comment",
     ):
         """Send one composer message, any number of To / Cc / Bcc partners"""
         composer = (
@@ -72,6 +78,7 @@ class TestMailCcBccRecipients(TransactionCase, MailCase):
                 {
                     "subject": subject,
                     "body": "<p>Hello</p>",
+                    "message_type": message_type,
                     "partner_ids": [Command.set(partners_to.ids)],
                     "partner_cc_ids": [Command.set(partners_cc.ids)],
                     "partner_bcc_ids": [Command.set(partners_bcc.ids)],
@@ -252,6 +259,31 @@ class TestMailCcBccRecipients(TransactionCase, MailCase):
         )
         # no _assert_mails here: the mail.mail are gone, only the emails remain
         self._assert_headers(partners_to, partners_cc, partners_bcc)
+
+    def test_notification_without_cc_bcc(self):
+        """A notification with no Cc / Bcc still reaches its To recipients
+
+        message_post_with_source() posts as message_type="notification" by
+        default, and the Cc / Bcc handling is skipped for such a message (at
+        least when it has no Cc / Bcc). The email must then be sent as Odoo
+        would, not with its To header emptied.
+        """
+        partners_to = self.us1 + self.us2
+        empty = self.env["res.partner"]
+        message = self._send(
+            "notification-no-cc-bcc",
+            partners_to,
+            empty,
+            empty,
+            message_type="notification",
+        )
+
+        self.assertEqual(message.message_type, "notification")
+        self.assertTrue(
+            all(mail.state == "sent" for mail in message.mail_ids),
+            f"Failure: {message.mail_ids.mapped('failure_reason')}",
+        )
+        self._assert_one_email_per_recipient(partners_to)
 
     def test_no_recipient_left_refuses_to_send(self):
         """Running out of recipients must raise, never fall back to To+Cc+Bcc

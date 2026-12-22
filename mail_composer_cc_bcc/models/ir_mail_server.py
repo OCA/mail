@@ -22,7 +22,8 @@ class IrMailServer(models.Model):
         # Each recipients gets its own email
         # See method `_prepare_outgoing_list`
         is_from_composer = self.env.context.get("is_from_composer", False)
-        if is_from_composer:
+        skip_adding_cc_bcc = self.env.context.get("skip_adding_cc_bcc", False)
+        if is_from_composer and not skip_adding_cc_bcc:
             # Empty recipients means there is a bug.
             # => refuse to send, otherwise it would
             # - send duplicate emails
