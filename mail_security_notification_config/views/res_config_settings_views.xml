@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.security.notification</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='user_default_rights']" position="after">
+                <block
+                    title="Security Notifications"
+                    id="security_notification_settings"
+                    groups="base.group_system"
+                >
+                    <setting
+                        id="security_notify_account"
+                        string="Account Changes"
+                        help="Email the user when these account settings change"
+                        company_dependent="1"
+                    >
+                        <div class="content-group">
+                            <div class="mt8">
+                                <field name="security_notify_login" />
+                                <label for="security_notify_login" string="Login" />
+                            </div>
+                            <div>
+                                <field name="security_notify_password" />
+                                <label
+                                    for="security_notify_password"
+                                    string="Password"
+                                />
+                            </div>
+                            <div>
+                                <field name="security_notify_email" />
+                                <label for="security_notify_email" string="Email" />
+                            </div>
+                        </div>
+                    </setting>
+                    <setting
+                        id="security_notify_totp"
+                        string="Two-factor Authentication"
+                        help="Email the user when 2FA or trusted devices change"
+                        company_dependent="1"
+                    >
+                        <div class="content-group">
+                            <div class="mt8">
+                                <field name="security_notify_totp_activated" />
+                                <label
+                                    for="security_notify_totp_activated"
+                                    string="2FA activated"
+                                />
+                            </div>
+                            <div>
+                                <field name="security_notify_totp_deactivated" />
+                                <label
+                                    for="security_notify_totp_deactivated"
+                                    string="2FA deactivated"
+                                />
+                            </div>
+                            <div>
+                                <field name="security_notify_device_added" />
+                                <label
+                                    for="security_notify_device_added"
+                                    string="Trusted device added"
+                                />
+                            </div>
+                            <div>
+                                <field name="security_notify_device_removed" />
+                                <label
+                                    for="security_notify_device_removed"
+                                    string="Trusted device removed"
+                                />
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
