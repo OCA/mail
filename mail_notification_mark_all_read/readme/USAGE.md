@@ -1,0 +1,2 @@
+- Open the messaging menu from the top bar.
+- In the All tab, click the checkmark button (its tooltip reads **Mark all inbox notifications as read**).
