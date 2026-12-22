@@ -1,10 +1,5 @@
-To use this module, you need to use the checkbox near "Followers of the
-document and" on mail.compose.message:
+Open the Email composition wizard:
+- If you want to keep the default behavior and have the followers notified, leave the `Notify followers` flag enabled: ![flag enabled](static/description/flag_enabled.png)
+- If you don't want to notify the document's followers, disable the `Notify followers` flag: ![flag disabled](static/description/flag_disabled.png)
 
-This field it's initialized to true to keep the standard behavior.
-
-![](static/description/optional_follower_001.png)
-
-![](static/description/optional_follower_002.png)
-
-![](static/description/optional_follower_003.png)
+When logging a note, followers are not notified by default so the flag is hidden: ![log note](static/description/log_note.png)

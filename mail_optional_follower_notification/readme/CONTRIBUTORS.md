@@ -3,3 +3,5 @@
 - Andrea Stirpe \<<a.stirpe@onestein.nl>\>
 - Robin Goots \<<robin.goots@dynapps.be>\>
 - Quan Nguyen <quan.nhm@komit-consulting.com>
+- [PyTech](https://www.pytech.it):
+  - Simone Rubino \<<simone.rubino@pytech.it>\>

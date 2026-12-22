@@ -32,32 +32,45 @@ Mail optional follower notification
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-This module adds the possibility to choose if you want to automatically
-notify followers on mail.compose.message. By default, Odoo notify
-automatically all followers.
+When sending a message with the Email composition wizard, by default all
+the document's followers are notified. Note that when logging a note,
+followers are never notified regardless of other settings.
+
+This module allows to exclude followers from messages sent with the
+Email composition wizard.
 
 **Table of contents**
 
 .. contents::
    :local:
 
+Configuration
+=============
+
+The default value of the ``Notify followers`` flag in the Email
+composition wizard can be set in the General Settings of each Company:
+|company setting|
+
+It is True by default to keep the standard behavior.
+
+.. |company setting| image:: https://raw.githubusercontent.com/OCA/mail/18.0/mail_optional_follower_notification/static/description/company_setting.png
+
 Usage
 =====
 
-To use this module, you need to use the checkbox near "Followers of the
-document and" on mail.compose.message:
+Open the Email composition wizard:
 
-This field it's initialized to true to keep the standard behavior.
+- If you want to keep the default behavior and have the followers
+  notified, leave the ``Notify followers`` flag enabled: |flag enabled|
+- If you don't want to notify the document's followers, disable the
+  ``Notify followers`` flag: |flag disabled|
 
-|image1|
+When logging a note, followers are not notified by default so the flag
+is hidden: |log note|
 
-|image2|
-
-|image3|
-
-.. |image1| image:: https://raw.githubusercontent.com/OCA/mail/18.0/mail_optional_follower_notification/static/description/optional_follower_001.png
-.. |image2| image:: https://raw.githubusercontent.com/OCA/mail/18.0/mail_optional_follower_notification/static/description/optional_follower_002.png
-.. |image3| image:: https://raw.githubusercontent.com/OCA/mail/18.0/mail_optional_follower_notification/static/description/optional_follower_003.png
+.. |flag enabled| image:: https://raw.githubusercontent.com/OCA/mail/18.0/mail_optional_follower_notification/static/description/flag_enabled.png
+.. |flag disabled| image:: https://raw.githubusercontent.com/OCA/mail/18.0/mail_optional_follower_notification/static/description/flag_disabled.png
+.. |log note| image:: https://raw.githubusercontent.com/OCA/mail/18.0/mail_optional_follower_notification/static/description/log_note.png
 
 Bug Tracker
 ===========
@@ -85,6 +98,9 @@ Contributors
 - Andrea Stirpe <a.stirpe@onestein.nl>
 - Robin Goots <robin.goots@dynapps.be>
 - Quan Nguyen quan.nhm@komit-consulting.com
+- `PyTech <https://www.pytech.it>`__:
+
+  - Simone Rubino <simone.rubino@pytech.it>
 
 Maintainers
 -----------
