@@ -934,6 +934,25 @@ class TestMailTracking(TransactionCase, MockSmtplibCase):
         new_partner.email = self.recipient.email
         self.assertTrue(new_partner.email_bounced)
 
+    def test_bounce_new_partner_restricted_user(self):
+        # Ensure users without access to the tracking record can update a
+        # partner's email address and correctly set its bounced status.
+        mail, tracking = self.mail_send(self.recipient.email)
+        tracking.event_create("hard_bounce", {})
+        user = mail_new_test_user(
+            self.env,
+            groups="base.group_user,base.group_partner_manager",
+            login="tracking_restricted_user",
+        )
+        new_partner = self.env["res.partner"].create({"name": "Test New Partner"})
+        tracking_model = self.env["mail.tracking.email"].with_user(user)
+        self.assertTrue(tracking_model.email_is_bounced(self.recipient.email))
+        self.assertFalse(
+            tracking_model._email_last_tracking_state(self.recipient.email)
+        )
+        new_partner.with_user(user).write({"email": self.recipient.email})
+        self.assertTrue(new_partner.email_bounced)
+
     def test_recordset_email_score(self):
         """For backwords compatibility sake"""
         trackings = self.env["mail.tracking.email"]
