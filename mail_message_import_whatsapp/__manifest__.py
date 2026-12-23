@@ -6,7 +6,7 @@
     "summary": "Receive by WhatsApp the messages of Mail Message Import",
     "version": "18.0.1.0.0",
     "category": "Productivity",
-    "website": "https://github.com/OCA/social",
+    "website": "https://github.com/OCA/mail",
     "author": "Binhex, Odoo Community Association (OCA)",
     "maintainers": ["oliverg09"],
     "license": "AGPL-3",
