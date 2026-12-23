@@ -53,7 +53,7 @@ addon | version | maintainers | summary
 [mail_template_substitute](mail_template_substitute/) | 19.0.1.0.1 |  | This module allows to create substitution rules for mail templates.
 [mail_tracking](mail_tracking/) | 19.0.1.0.11 |  | Email tracking system for all mails sent
 [mail_tracking_mailgun](mail_tracking_mailgun/) | 19.0.1.0.1 |  | Mail tracking and Mailgun webhooks integration
-[mail_tracking_mass_mailing](mail_tracking_mass_mailing/) | 19.0.1.0.0 |  | Improve mass mailing email tracking
+[mail_tracking_mass_mailing](mail_tracking_mass_mailing/) | 19.0.1.0.1 |  | Improve mass mailing email tracking
 
 [//]: # (end addons)
 
