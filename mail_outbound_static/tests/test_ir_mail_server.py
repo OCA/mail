@@ -518,3 +518,21 @@ class TestIrMailServer(TransactionCase, MockSmtplibCase):
         new_server.unlink()
         self.assertFalse(self._is_lookup_cached("domainfive.com"))
         self.assertEqual(lookup("domainfive.com"), self.mail_server_domainone.id)
+
+    def test_19_personal_server_is_not_used(self):
+        """The server of a user is never the default one for other senders."""
+        if "owner_user_id" not in self.IrMailServer._fields:
+            self.skipTest("Personal mail servers come with the mail module")
+        self._init_mail_server_domain_whilelist_based()
+        lookup = self.IrMailServer._get_mail_sever
+        servers = self.IrMailServer.search([])
+        servers.sequence = 10
+        personal_server = self.mail_server_domaintwo
+        personal_server.sequence = 1
+        self.assertEqual(lookup("example.com"), personal_server.id)
+        self.assertEqual(lookup("domaintwo.com"), personal_server.id)
+
+        personal_server.owner_user_id = self.env.user
+        self.assertFalse(self._is_lookup_cached("example.com"))
+        self.assertNotEqual(lookup("example.com"), personal_server.id)
+        self.assertNotEqual(lookup("domaintwo.com"), personal_server.id)
