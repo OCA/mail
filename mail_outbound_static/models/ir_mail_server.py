@@ -122,6 +122,17 @@ class IrMailServer(models.Model):
                     message.add_header("Return-Path", email_from)
         return smtp_from, smtp_to_list, message
 
+    def _connect__(self, *args, **kwargs):
+        """Remember on the session when it is opened on the server of a user"""
+        connection = super()._connect__(*args, **kwargs)
+        mail_server_id = kwargs.get("mail_server_id")
+        # The owner_user_id field is added by the mail module
+        if connection and mail_server_id and "owner_user_id" in self._fields:
+            mail_server = self.sudo().browse(mail_server_id)
+            if mail_server.owner_user_id:
+                connection.personal_mail_server_id = mail_server.id
+        return connection
+
     @api.model
     def send_email(
         self, message, mail_server_id=None, smtp_server=None, *args, **kwargs
@@ -134,6 +145,13 @@ class IrMailServer(models.Model):
         else:
             name_from, email_from = parseaddr(message["From"])
         email_domain = email_from.split("@")[1]
+        # mail.mail only gives the session, not the server it was opened on. If it
+        # is the server of a user, keep it: looking up another server here would
+        # replace the From of the user with the one of that other server.
+        if not mail_server_id:
+            mail_server_id = getattr(
+                kwargs.get("smtp_session"), "personal_mail_server_id", None
+            )
         # Replicate logic from core to get mail server
         # Get proper mail server to use
         if not smtp_server and not mail_server_id:

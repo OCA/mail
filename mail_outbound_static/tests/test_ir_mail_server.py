@@ -536,3 +536,56 @@ class TestIrMailServer(TransactionCase, MockSmtplibCase):
         self.assertFalse(self._is_lookup_cached("example.com"))
         self.assertNotEqual(lookup("example.com"), personal_server.id)
         self.assertNotEqual(lookup("domaintwo.com"), personal_server.id)
+
+    def test_20_personal_server_keeps_from_of_owner(self):
+        """The From of a user sending with their own server is not replaced."""
+        if "owner_user_id" not in self.IrMailServer._fields:
+            self.skipTest("Personal mail servers come with the mail module")
+        self._init_mail_server_domain_whilelist_based()
+        owner = self.env["res.users"].create(
+            {
+                "name": "Server Owner",
+                "login": "server_owner",
+                "email": "owner@example.com",
+            }
+        )
+        personal_server = self.IrMailServer.create(
+            {
+                "name": "personal server",
+                "smtp_host": "localhost",
+                "smtp_user": "owner@example.com",
+                "from_filter": "owner@example.com",
+                "owner_user_id": owner.id,
+            }
+        )
+        owner.outgoing_mail_server_id = personal_server
+
+        def send_as(user, email_from):
+            mail = (
+                self.env["mail.mail"]
+                .with_user(user)
+                .sudo()
+                .create(
+                    {
+                        "subject": "Test",
+                        "body_html": "<p>Test</p>",
+                        "email_from": email_from,
+                        "email_to": "customer@test.com",
+                    }
+                )
+            )
+            with self.mock_smtplib_connection():
+                mail.send(raise_exception=True)
+            self.assertEqual(len(self.emails), 1)
+            return self.emails[0]
+
+        # The owner sends with the personal server: the From is kept
+        email = send_as(owner, "Server Owner <owner@example.com>")
+        self.assertEqual(email["msg_from"], "Server Owner <owner@example.com>")
+        self.assertEqual(email["smtp_from"], "owner@example.com")
+
+        # Another user sends with a public server: the From is still replaced
+        smtp_from = self.mail_server_domainone.smtp_from
+        email = send_as(self.env.user, "Other User <other@example.com>")
+        self.assertEqual(email["msg_from"], f"Other User <{smtp_from}>")
+        self.assertEqual(email["smtp_from"], smtp_from)
