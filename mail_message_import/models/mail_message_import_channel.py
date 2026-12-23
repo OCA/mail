@@ -3,7 +3,7 @@
 
 import json
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from babel.dates import format_date
 
@@ -136,13 +136,22 @@ class MailMessageImportChannel(models.Model):
 
     def _compute_dashboard_graph(self):
         """The messages received in the last days, in the bars of the panel."""
-        today = fields.Date.context_today(self)
-        days = [today - timedelta(days=ago) for ago in range(GRAPH_DAYS - 1, -1, -1)]
+        # Grouping by day only reads the time zone of the context.
+        messages = self.env["mail.message.import.message"].with_context(
+            tz=self.env.context.get("tz") or self.env.user.tz
+        )
+        today = fields.Date.context_today(messages)
+        days = [
+            fields.Date.subtract(today, days=ago)
+            for ago in range(GRAPH_DAYS - 1, -1, -1)
+        ]
         counts = defaultdict(int)
-        groups = self.env["mail.message.import.message"]._read_group(
+        # The first day may start in the previous one in UTC.
+        since = fields.Datetime.to_datetime(fields.Date.subtract(days[0], days=1))
+        groups = messages._read_group(
             [
                 ("channel_id", "in", self.ids),
-                ("received_date", ">=", fields.Datetime.to_datetime(days[0])),
+                ("received_date", ">=", since),
             ],
             ["channel_id", "received_date:day"],
             ["__count"],
