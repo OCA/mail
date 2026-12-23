@@ -16,7 +16,12 @@ class IrMailServer(models.Model):
     # the OAuth access token refresh of the Gmail and Outlook connectors, must
     # not clear the caches of all workers.
     _clear_cache_name = "default"
-    _clear_cache_on_fields = ("active", "domain_whitelist", "sequence")
+    _clear_cache_on_fields = (
+        "active",
+        "domain_whitelist",
+        "owner_user_id",
+        "sequence",
+    )
 
     smtp_from = fields.Char(
         string="Email From",
@@ -148,13 +153,18 @@ class IrMailServer(models.Model):
         """return the mail server id that match with the domain_whitelist
         If not match then return the default mail server id available one"""
         mail_server_id = None
+        # Leaves out the servers that belong to a user
+        allowed_domain = self._find_mail_server_allowed_domain()
         for item in self.sudo().search(
-            [("domain_whitelist", "!=", False)], order="sequence"
+            allowed_domain & fields.Domain("domain_whitelist", "!=", False),
+            order="sequence",
         ):
             domain_whitelist = self._get_domain_whitelist(item.domain_whitelist)
             if email_domain in domain_whitelist:
                 mail_server_id = item.id
                 break
         if not mail_server_id:
-            mail_server_id = self.sudo().search([], order="sequence", limit=1).id
+            mail_server_id = (
+                self.sudo().search(allowed_domain, order="sequence", limit=1).id
+            )
         return mail_server_id
