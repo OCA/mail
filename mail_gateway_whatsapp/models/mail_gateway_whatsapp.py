@@ -38,6 +38,10 @@ HTML_TAGS = {
 STATUSES_TO_PROCESS = {"sent", "delivered", "read", "failed"}
 MARKED_TEXT = r"(?<!\w){0}(\S(?:.*?\S)?){0}(?!\w)"
 HTML_TAG = re.compile(r"(<a\b[^>]*>.*?</a>|<[^>]+>)", re.DOTALL)
+# Business-scoped user id: ISO country code, a dot and an opaque id
+# (e.g. "US.13491208655302741918"). Sent instead of the phone number when
+# the user has a username and the number can't be shared.
+BSUID = re.compile(r"^[A-Z]{2}\.\S+$")
 
 
 class MailGatewayWhatsappService(models.AbstractModel):
@@ -69,10 +73,27 @@ class MailGatewayWhatsappService(models.AbstractModel):
         ).hexdigest()
         return f"sha256={hex_dig}" == signature
 
+    def _is_bsuid(self, token):
+        return bool(token) and bool(BSUID.match(str(token)))
+
+    def _get_sender(self, message):
+        """Phone number of the sender, or its BSUID when the number is
+        not shared."""
+        return message.get("from") or message.get("from_user_id")
+
+    def _match_contact(self, contact, token):
+        return bool(token) and token in (contact.get("wa_id"), contact.get("user_id"))
+
+    def _get_recipient_vals(self, channel):
+        token = channel.gateway_channel_token
+        if self._is_bsuid(token):
+            return {"recipient": token}
+        return {"to": token}
+
     def _get_channel_vals(self, gateway, token, update):
         result = super()._get_channel_vals(gateway, token, update)
         for contact in update.get("contacts", []):
-            if contact["wa_id"] == token:
+            if self._match_contact(contact, token):
                 result["name"] = contact["profile"]["name"]
                 continue
         return result
@@ -84,14 +105,20 @@ class MailGatewayWhatsappService(models.AbstractModel):
                     if change["field"] != "messages":
                         continue
                     for message in change["value"].get("messages", []):
+                        sender = self._get_sender(message)
+                        if not sender:
+                            continue
                         chat = self._get_channel(
-                            gateway, message["from"], change["value"], force_create=True
+                            gateway, sender, change["value"], force_create=True
                         )
                         if not chat:
                             continue
                         self._process_update(chat, message, change["value"])
                     for status_info in change["value"].get("statuses", []):
-                        chat_id = gateway._get_channel_id(status_info["recipient_id"])
+                        recipient = status_info.get("recipient_id") or status_info.get(
+                            "recipient_user_id"
+                        )
+                        chat_id = recipient and gateway._get_channel_id(recipient)
                         if (
                             status_info.get("status") not in STATUSES_TO_PROCESS
                             or not chat_id
@@ -393,7 +420,7 @@ class MailGatewayWhatsappService(models.AbstractModel):
             payload = {
                 "messaging_product": "whatsapp",
                 "recipient_type": "individual",
-                "to": channel.gateway_channel_token,
+                **self._get_recipient_vals(channel),
             }
             if whatsapp_template:
                 payload.update(
@@ -424,7 +451,7 @@ class MailGatewayWhatsappService(models.AbstractModel):
             return {
                 "messaging_product": "whatsapp",
                 "recipient_type": "individual",
-                "to": channel.gateway_channel_token,
+                **self._get_recipient_vals(channel),
                 "type": media_type,
                 media_type: media_data,
             }
@@ -455,7 +482,7 @@ class MailGatewayWhatsappService(models.AbstractModel):
         }
 
     def _get_author(self, gateway, update):
-        author_id = update.get("messages")[0].get("from")
+        author_id = self._get_sender(update.get("messages")[0])
         if author_id:
             gateway_partner = (
                 self.env["res.partner.gateway.channel"]
@@ -470,9 +497,11 @@ class MailGatewayWhatsappService(models.AbstractModel):
             )
             if gateway_partner:
                 return gateway_partner.partner_id
-            partner = self.env["res.partner"].search(
-                [("phone_sanitized", "=", "+" + str(author_id))], limit=1
-            )
+            partner = self.env["res.partner"]
+            if not self._is_bsuid(author_id):
+                partner = partner.search(
+                    [("phone_sanitized", "=", "+" + str(author_id))], limit=1
+                )
             if partner:
                 self.env["res.partner.gateway.channel"].create(
                     {
@@ -502,7 +531,7 @@ class MailGatewayWhatsappService(models.AbstractModel):
 
     def _get_author_vals(self, gateway, author_id, update):
         for contact in update.get("contacts", []):
-            if contact["wa_id"] == author_id:
+            if self._match_contact(contact, author_id):
                 return {
                     "name": contact.get("profile", {}).get("name", "Anonymous"),
                     "gateway_id": gateway.id,
