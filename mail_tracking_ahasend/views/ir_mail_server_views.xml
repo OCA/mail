@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 AhaSend B.V.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="ir_mail_server_form" model="ir.ui.view">
+        <field name="model">ir.mail_server</field>
+        <field name="inherit_id" ref="mail_ahasend.ir_mail_server_form" />
+        <field name="arch" type="xml">
+            <group name="ahasend" position="inside">
+                <group name="ahasend_tracking" string="Delivery tracking">
+                    <field name="ahasend_webhook_id" />
+                    <field name="ahasend_webhook_secret" password="True" />
+                    <field name="ahasend_webhook_url" widget="CopyClipboardChar" />
+                    <button
+                        name="action_ahasend_register_webhook"
+                        type="object"
+                        string="Connect tracking"
+                        class="btn-primary"
+                        colspan="2"
+                        invisible="ahasend_webhook_id or not ahasend_api_key"
+                    />
+                    <button
+                        name="action_ahasend_unregister_webhook"
+                        type="object"
+                        string="Disconnect tracking"
+                        colspan="2"
+                        invisible="not ahasend_webhook_id"
+                    />
+                    <button
+                        name="action_ahasend_sync"
+                        type="object"
+                        string="Sync from AhaSend"
+                        colspan="2"
+                        invisible="not ahasend_api_key"
+                    />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
