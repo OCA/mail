@@ -474,14 +474,7 @@ class MailGatewayWhatsappService(models.AbstractModel):
                 [("phone_sanitized", "=", "+" + str(author_id))], limit=1
             )
             if partner:
-                self.env["res.partner.gateway.channel"].create(
-                    {
-                        "name": gateway.name,
-                        "partner_id": partner.id,
-                        "gateway_id": gateway.id,
-                        "gateway_token": str(author_id),
-                    }
-                )
+                partner._whatsapp_set_gateway_token(gateway, str(author_id))
                 return partner
             guest = self.env["mail.guest"].search(
                 [

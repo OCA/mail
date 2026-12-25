@@ -25,20 +25,7 @@ class MailThread(models.AbstractModel):
         # Avoid the plus sign prefix to match the whatsapp token
         sanitized_number = sanitized_number.replace("+", "")
         partner = self._whatsapp_get_partner()
-        if not self.env["res.partner.gateway.channel"].search(
-            [
-                ("partner_id", "=", partner.id),
-                ("gateway_id", "=", gateway.id),
-                ("gateway_token", "=", sanitized_number),
-            ]
-        ):
-            self.env["res.partner.gateway.channel"].create(
-                {
-                    "partner_id": partner.id,
-                    "gateway_id": gateway.id,
-                    "gateway_token": sanitized_number,
-                }
-            )
+        partner._whatsapp_set_gateway_token(gateway, sanitized_number)
         # sudo: mail.gateway is readable only by administrators
         channel = self.env["mail.gateway.whatsapp"]._get_channel(
             gateway.sudo(),
