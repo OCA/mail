@@ -31,7 +31,7 @@ class MailBouncedMixin(models.AbstractModel):
         if email_field not in vals:
             return super().write(vals)
         email = vals[email_field].lower() if vals[email_field] else False
-        mte_obj = self.env["mail.tracking.email"]
+        mte_obj = self.env["mail.tracking.email"].sudo()
         vals["email_bounced"] = mte_obj.email_is_bounced(email)
         if vals["email_bounced"]:
             res = mte_obj._email_last_tracking_state(email)
