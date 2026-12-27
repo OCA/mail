@@ -595,6 +595,89 @@ class TestMailWhatsAppCoverage(MailGatewayTestCase):
         self.assertEqual(set(notifications.mapped("whatsapp_status")), {"read"})
         self.assertEqual(set(notifications.mapped("notification_status")), {"sent"})
 
+    def test_receive_update_status_bsuid(self):
+        # Statuses of messages sent to a BSUID only carry recipient_user_id
+        service = self.env["mail.gateway.whatsapp"]
+        bsuid = "GB.13491208655302741918"
+        channel = self.env["discuss.channel"].create(
+            {
+                "name": "bsuid",
+                "gateway_id": self.gateway.id,
+                "gateway_channel_token": bsuid,
+                "channel_type": "gateway",
+            }
+        )
+        message = channel.with_context(no_gateway_notification=True).message_post(
+            body="hi", message_type="comment", subtype_xmlid="mail.mt_comment"
+        )
+        notification = self.env["mail.notification"].create(
+            {
+                "mail_message_id": message.id,
+                "notification_type": "gateway",
+                "notification_status": "sent",
+                "gateway_channel_id": channel.id,
+                "gateway_message_id": "wamid.BSUID",
+                "res_partner_id": self.partner.id,
+            }
+        )
+        service._receive_update(
+            self.gateway,
+            {
+                "entry": [
+                    {
+                        "changes": [
+                            {
+                                "field": "messages",
+                                "value": {
+                                    "statuses": [
+                                        {
+                                            "recipient_user_id": bsuid,
+                                            "id": "wamid.BSUID",
+                                            "status": "delivered",
+                                        },
+                                        # no recipient at all: ignored
+                                        {"id": "wamid.BSUID", "status": "read"},
+                                    ]
+                                },
+                            }
+                        ]
+                    }
+                ]
+            },
+        )
+        self.assertEqual(notification.whatsapp_status, "delivered")
+
+    def test_receive_update_message_without_sender(self):
+        # A message with neither a phone number nor a BSUID is ignored
+        service = self.env["mail.gateway.whatsapp"]
+        domain = [("gateway_id", "=", self.gateway.id)]
+        channels = self.env["discuss.channel"].search(domain)
+        service._receive_update(
+            self.gateway,
+            {
+                "entry": [
+                    {
+                        "changes": [
+                            {
+                                "field": "messages",
+                                "value": {
+                                    "messages": [
+                                        {
+                                            "id": "wamid.NOSENDER",
+                                            "timestamp": "1234",
+                                            "text": {"body": "MESSAGE_BODY"},
+                                            "type": "text",
+                                        }
+                                    ]
+                                },
+                            }
+                        ]
+                    }
+                ]
+            },
+        )
+        self.assertEqual(self.env["discuss.channel"].search(domain), channels)
+
     def test_receive_update_image_and_location(self):
         service = self.env["mail.gateway.whatsapp"]
         token = self.partner.phone.replace("+", "").replace(" ", "")
