@@ -131,7 +131,7 @@ class MailActivity(models.Model):
                 partner_ids=user.partner_id.ids,
                 body=body,
                 subject=subject,
-                model_description="Activity",
-                notif_layout="mail.mail_notification_light",
+                model_description=self.env._("Activity"),
+                email_layout_xmlid="mail.mail_notification_light",
             )
             activities.update({"last_reminder_local": local_now.replace(tzinfo=None)})
