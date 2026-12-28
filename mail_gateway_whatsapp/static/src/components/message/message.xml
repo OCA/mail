@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.Message.notification" t-inherit-mode="extension">
+        <xpath expr="." position="inside">
+            <i
+                t-if="this.message.gateway_type === 'whatsapp' and !this.message.notification_ids?.length"
+                class="oi text-info"
+                data-icon="oi_whatsapp"
+            />
+        </xpath>
+    </t>
+</templates>
