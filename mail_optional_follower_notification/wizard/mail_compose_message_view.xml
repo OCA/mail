@@ -7,12 +7,12 @@
             <xpath expr="//field[@name='email_from']" position="after">
                 <field
                     name="notify_followers"
-                    invisible="composition_mode == 'mass_mail'"
+                    invisible="subtype_is_log or composition_mode == 'mass_mail'"
                 />
                 <span
                     name="no_followers_text"
                     colspan="2"
-                    invisible="notify_followers"
+                    invisible="subtype_is_log or notify_followers"
                     style="color: red;"
                 > - Warning : Followers will not be notified but they can access the notification directly from the document (if they are allowed to)</span>
             </xpath>
